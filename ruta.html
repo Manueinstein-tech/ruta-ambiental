@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6400c3">
+<title>Ruta interactiva | Ruta Ambiental</title>
+<meta name="claude:search" content="Mapa interactivo del valle del Mantaro con ocho estaciones de campos laborales y misiones de casos reales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="nav" id="topbar"><div class="wrap">
+  <a class="marca" href="index.html"><span class="mk"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 23l8-10 6 7 4-4 8 9z" fill="#fff"/><path d="M3 27c7-4 12 3 28-3" stroke="#d6c2fb" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><span><b>Ruta Ambiental</b><small>Ingeniería Ambiental, Universidad Continental</small></span></a>
+  <button class="hamb" type="button" id="hamb" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">☰</button>
+  <ul class="menu" id="menu"><li><a href="carrera.html">La carrera</a></li><li><a href="campos.html">Campos laborales</a></li><li><a href="egresados.html">Egresados</a></li><li><a href="sueldos.html">Sueldos</a></li><li><a href="investigacion.html">Investigación</a></li><li><a href="oportunidades.html">Oportunidades</a></li><li><a href="encuesta.html">Encuesta</a></li></ul>
+  <a class="btn cta-nav" href="ruta.html">Ruta interactiva</a>
+</div></header>
+<main id="inicio">
+<section class="cabpag"><div class="wrap"><p class="migas"><a href="index.html">Inicio</a> / Ruta interactiva</p><h1>Ruta interactiva</h1><p>Recorre el valle del Mantaro: toca una estación del río para abrir su campo laboral y resuelve su misión, con dos casos reales y su explicación.</p></div></section>
+<section class="bloque explora" id="explora" style="padding-top:48px"><div class="wrap">
+  <div class="mapa-box"><svg class="valle" id="valle" viewBox="0 0 1200 640" role="group" aria-label="Valle con ocho estaciones sobre el río">
+      <defs>
+        <linearGradient id="nieve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0e3"/></linearGradient>
+        <linearGradient id="cerro1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c9aa0"/><stop offset="1" stop-color="#5c7d80"/></linearGradient>
+        <linearGradient id="cerro2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8a5a"/><stop offset="1" stop-color="#6f7a48"/></linearGradient>
+        <linearGradient id="rio" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a8f88"/><stop offset="1" stop-color="#1c6f6a"/></linearGradient>
+      </defs>
+      <circle cx="930" cy="150" r="58" fill="#ffd98a" opacity=".9"/>
+      <g class="cloud"><ellipse cx="200" cy="120" rx="70" ry="18" fill="#fff" opacity=".8"/><ellipse cx="240" cy="108" rx="40" ry="16" fill="#fff" opacity=".8"/></g>
+      <g class="cloud b"><ellipse cx="600" cy="80" rx="90" ry="20" fill="#fff" opacity=".7"/><ellipse cx="650" cy="66" rx="46" ry="18" fill="#fff" opacity=".7"/></g>
+      <path d="M0 300 L120 210 L210 250 L330 150 L420 220 L520 120 L600 180 L700 90 L790 170 L880 130 L990 200 L1100 140 L1200 210 V640 H0z" fill="url(#cerro1)"/>
+      <path d="M700 90 L742 125 L725 128 L712 118 L698 132 L680 125 L664 118z M520 120 L556 150 L540 152 L522 140 L506 150z" fill="url(#nieve)"/>
+      <path d="M0 360 C120 300 230 330 330 290 S540 250 640 300 S860 260 960 290 S1120 250 1200 280 V640 H0z" fill="url(#cerro2)"/>
+      <g opacity=".9">
+        <path d="M0 400 C200 360 380 390 560 370 S900 340 1200 370 V640 H0z" fill="#9db96a"/>
+        <path d="M40 430 l160 -22 l20 48 l-170 20z" fill="#c7b25a"/><path d="M230 410 l150 -14 l14 44 l-152 16z" fill="#7fa457"/>
+        <path d="M420 400 l170 -10 l8 42 l-170 14z" fill="#d6a948"/><path d="M640 392 l160 -6 l6 40 l-160 10z" fill="#89ab5c"/>
+        <path d="M850 386 l170 -4 l4 40 l-170 8z" fill="#b9c46a"/><path d="M1040 384 l160 0 v40 l-160 6z" fill="#cfae52"/>
+        <path d="M0 500 l230 -30 l30 70 l-260 40z" fill="#86a95a"/><path d="M290 478 l230 -20 l22 64 l-236 26z" fill="#c9b35b"/>
+        <path d="M580 466 l240 -10 l14 60 l-242 18z" fill="#7da053"/><path d="M870 460 l330 -6 v62 l-320 10z" fill="#a8bd62"/>
+        <path d="M0 580 l300 -30 l20 90 H0z" fill="#b6a650"/><path d="M360 556 l320 -20 l14 104 H340z" fill="#80a556"/><path d="M740 540 l460 -10 v110 H730z" fill="#c4b058"/>
+      </g>
+      <path d="M-20 440 C120 420 160 520 300 500 S470 400 600 450 S760 560 880 520 S1060 430 1220 470" fill="none" stroke="#0e4d4a" stroke-opacity=".35" stroke-width="44" stroke-linecap="round"/>
+      <path d="M-20 440 C120 420 160 520 300 500 S470 400 600 450 S760 560 880 520 S1060 430 1220 470" fill="none" stroke="url(#rio)" stroke-width="30" stroke-linecap="round"/>
+      <path class="agua" d="M-20 440 C120 420 160 520 300 500 S470 400 600 450 S760 560 880 520 S1060 430 1220 470" fill="none" stroke="#bff0e9" stroke-width="4" stroke-linecap="round"/>
+      <g id="estaciones"></g>
+    </svg><div class="hint" id="hint">Toca una estación</div></div>
+  <div class="prog">
+    <button class="btn gold" type="button" id="empezar">Empezar por la siguiente estación</button>
+    <button class="pts" type="button" id="ptsBtn" aria-label="Ver mi progreso">
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15" fill="none" stroke="#e7aa22" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)" style="transition:stroke-dashoffset .8s var(--ease)"/></svg>
+      <span><b id="puntos">0</b> pts<span class="lv">, nivel <span id="nivel">Explorador</span></span></span>
+    </button>
+    <span class="tag" id="misResumen"></span>
+  </div>
+  <h2 style="font-size:28px;margin:8px 0 14px">Misiones</h2>
+  <div class="mgrid" id="mgrid"></div>
+  <details class="progreso" id="progreso"><summary>Tu progreso: puntos, sellos e insignias</summary><div class="in">
+    <p id="perfilTxt" style="color:var(--soft)"></p><button class="btn ghost" type="button" id="cambiarPerfil">Elegir perfil (opcional)</button>
+    <div class="lib">
+      <div class="panel">
+        <div class="big-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="bigArc" cx="100" cy="100" r="86" fill="none" stroke="#e7aa22" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="540.4" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1s var(--ease)"/></svg><div><b id="bigPts">0</b><span>puntos</span></div></div>
+        <ul class="levels" id="levels"></ul>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:22px">Sellos</h3><p style="margin:0;color:var(--soft)" id="sellosTxt"></p>
+        <div class="sellos" id="sellos"></div>
+        <h3 style="font-size:22px;margin-top:22px">Insignias</h3>
+        <div class="badges" id="badges"></div>
+        <p style="margin-top:20px"><button class="btn ghost" type="button" id="reiniciar">Reiniciar mi progreso</button></p>
+      </div>
+    </div>
+  </div></details>
+</div></section>
+</main>
+<footer class="pie"><div class="wrap">
+  <div class="cols">
+    <div><a class="marca" href="index.html" style="color:#fff;margin-bottom:14px"><span class="mk"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 23l8-10 6 7 4-4 8 9z" fill="#6400c3"/><path d="M3 27c7-4 12 3 28-3" stroke="#a982ea" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><span><b>Ruta Ambiental</b></span></a><p>Web informativa sobre la carrera de Ingeniería Ambiental de la Universidad Continental, campus Huancayo.</p></div>
+    <div><h3>Páginas</h3><ul><li><a href="carrera.html">La carrera</a></li><li><a href="campos.html">Campos laborales</a></li><li><a href="egresados.html">Egresados</a></li><li><a href="sueldos.html">Sueldos</a></li><li><a href="investigacion.html">Investigación</a></li><li><a href="oportunidades.html">Oportunidades</a></li><li><a href="encuesta.html">Encuesta</a></li><li><a href="ruta.html">Ruta interactiva</a></li></ul></div>
+    <div><h3>Fuentes</h3><ul><li><a href="https://ucontinental.edu.pe/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">Universidad Continental</a></li><li><a href="https://repositorio.continental.edu.pe/" target="_blank" rel="noopener">Repositorio Institucional</a></li><li><a href="https://ponteencarrera.minedu.gob.pe/pec-portal-web/Inicio/como-va-el-empleo" target="_blank" rel="noopener">Ponte en Carrera</a></li><li><a href="https://www.gob.pe/oefa" target="_blank" rel="noopener">OEFA</a></li></ul></div>
+    <div><h3>¿Eres egresado?</h3><p>Si trabajas en alguno de los ocho campos y quieres contar tu experiencia, escribe a la coordinación de la escuela para grabar tu testimonio.</p></div>
+  </div>
+  <div class="legal">
+    <p>Prototipo de propuesta académica para la Escuela Académico Profesional de Ingeniería Ambiental de la Universidad Continental. No es un sitio oficial de la universidad. Los testimonios se publican solo con el consentimiento de cada persona, conforme a la Ley N.º 29733.</p>
+    <p>Las fotografías de cada campo son imágenes ilustrativas generadas con inteligencia artificial; no muestran a egresados reales.</p>
+  </div>
+</div></footer>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+<script src="assets/app.js"></script>
+</body>
+</html>

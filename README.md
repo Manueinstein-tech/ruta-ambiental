@@ -1,14 +1,14 @@
 # Ruta Ambiental
 
-Web gamificada para que escolares y estudiantes conozcan en qué trabaja un ingeniero ambiental.
+Web informativa multipágina sobre la carrera de Ingeniería Ambiental de la Universidad Continental (Huancayo), con una ruta interactiva gamificada.
 
-El visitante recorre un mapa con siete campos laborales (fiscalización, agua y saneamiento, minería y energía, consultoría y EIA, gestión municipal y residuos, investigación y emprendimiento verde). En cada estación lee una ficha, conoce el testimonio de un egresado real, resuelve una misión con casos y gana puntos, sellos e insignias. También tiene un tablero de oportunidades (PEU, prácticas y fondos).
+Páginas: inicio, la carrera, campos laborales, egresados, sueldos, investigación y premios, oportunidades, encuesta y ruta interactiva. En la ruta, el visitante recorre un mapa con ocho campos laborales. En cada estación lee una ficha, conoce el testimonio de un egresado real, resuelve una misión con casos y gana puntos, sellos e insignias. También tiene un tablero de oportunidades (PEU, prácticas y fondos).
 
 Prototipo de propuesta académica derivado de una encuesta a 147 estudiantes de Ingeniería Ambiental (diciembre de 2026). No es un sitio oficial de ninguna universidad.
 
 ## Cómo editar el contenido
 
-Todo el contenido está en `index.html`, entre los comentarios `CONTENIDO` y `fin del contenido`:
+Los datos (campos, oportunidades, casos de éxito, sueldos) están en `assets/app.js`, entre los comentarios `CONTENIDO` y `fin del contenido`. Los estilos están en `assets/estilo.css` y el texto de cada página en su archivo `.html`:
 
 - `CAMPOS`: cada campo laboral, su texto, sus cursos, su persona y su misión (2 preguntas).
 - `OPS`: el tablero de oportunidades con su enlace oficial.
@@ -26,7 +26,7 @@ Publica a una persona solo con su consentimiento informado firmado (Ley N.º 297
 
 ## Cómo funciona
 
-- Es una sola página HTML, sin compilación ni dependencias.
+- Son páginas HTML que comparten `assets/estilo.css` y `assets/app.js`, sin compilación ni dependencias.
 - El progreso de cada visitante (puntos, sellos, misiones) se guarda en su propio navegador.
 - Las fotos de `img/` son imágenes ilustrativas generadas con IA; no muestran a egresados reales.
 - Se publica sola en GitHub Pages con el flujo `.github/workflows/pages.yml` cada vez que se sube un cambio a `main`.
