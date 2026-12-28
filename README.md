@@ -1,8 +1,8 @@
 # Ruta Ambiental
 
-Web informativa multipágina sobre la carrera de Ingeniería Ambiental de la Universidad Continental (Huancayo), con una ruta interactiva gamificada.
+Web informativa multipágina para escolares que evalúan estudiar Ingeniería Ambiental en la Universidad Continental (Huancayo).
 
-Páginas: inicio, la carrera, campos laborales, egresados, sueldos, investigación y premios, oportunidades, encuesta y ruta interactiva. En la ruta, el visitante recorre un mapa con ocho campos laborales. En cada estación lee una ficha, conoce el testimonio de un egresado real, resuelve una misión con casos y gana puntos, sellos e insignias. También tiene un tablero de oportunidades (PEU, prácticas y fondos).
+Páginas: inicio, la carrera, campos laborales, egresados (historias "Tú también puedes"), premios, sueldos y oportunidades. En cada estación lee una ficha, conoce el testimonio de un egresado real, resuelve una misión con casos y gana puntos, sellos e insignias. También tiene un tablero de oportunidades (PEU, prácticas y fondos).
 
 Prototipo de propuesta académica derivado de una encuesta a 147 estudiantes de Ingeniería Ambiental (diciembre de 2026). No es un sitio oficial de ninguna universidad.
 

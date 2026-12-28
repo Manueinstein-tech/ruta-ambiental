@@ -250,14 +250,14 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contain
 /* ---------- ficha ---------- */
 function ficha(id){
   const c=CAMPOS.find(x=>x.id===id); if(!c)return;
-  const nuevo=!S.vis.includes(id); if(nuevo){S.vis.push(id);sumar(10);}
+  const nuevo=!S.vis.includes(id); if(nuevo){S.vis.push(id);save();}
   const p=c.persona,m=S.mis[id];
   const per=p?`<div class="persona real"><div class="av">${p.foto?`<img src="${esc(p.foto)}" alt="">`:esc((p.nombre||"?")[0])}</div><div><b>${esc(p.nombre)}</b><div>${esc(p.cargo)}, ${esc(p.lugar)}</div><div style="color:var(--soft);font-size:14px">Promoción ${esc(p.promocion)}</div><p style="margin:8px 0 0">“${esc(p.cita)}”</p>${p.video?`<p style="margin:8px 0 0"><a href="${esc(p.video)}" target="_blank" rel="noopener">Ver su video</a></p>`:""}</div></div>`
    :`<div class="persona"><div class="av">?</div><div><b>Testimonio por grabar</b><div style="color:var(--soft);font-size:15px">Aquí aparecerá un egresado o profesional real de este campo, con su foto y un video de 2 a 3 minutos.</div><ul>${c.preguntas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
   abrirHoja(`<div style="position:relative">${escena(c,210)}<span class="grab"></span><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
    <div class="sbody"><h2 id="sheetTitle">${esc(c.nombre)}</h2><p>${esc(c.hace)}</p>
    <div class="facts"><div><b>Dónde se trabaja</b>${esc(c.donde)}${EXTRA[c.id]?`<div class="emp">${EXTRA[c.id].emp.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${EXTRA[c.id]?.tsp?`<p style="margin:10px 0 0"><b style="display:inline">Egresados de la Continental que trabajaron aquí:</b> ${EXTRA[c.id].tsp.map(esc).join("; ")}. <a href="${R}" target="_blank" rel="noopener">Fuente: Repositorio Institucional Continental</a></p>`:""}</div><div><b>Cuánto se gana</b>${EXTRA[c.id]?.sueldo?`${esc(EXTRA[c.id].sueldo)} <a href="${esc(EXTRA[c.id].url)}" target="_blank" rel="noopener">Fuente: ${esc(EXTRA[c.id].src)}</a>`:"Varía según el empleador. Mira la escala general de la carrera."} <a href="sueldos.html" data-ir-sueldos>Ver escala de sueldos</a></div><div><b>Cursos de la carrera que más usas</b><div class="cursos">${c.cursos.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div></div>
-   ${per}<div class="cta"><button class="btn gold" type="button" data-mision="${c.id}">${m===undefined?"Jugar la misión":"Repetir misión ("+m+" de 2)"}</button><button class="btn ghost" type="button" data-close>Seguir explorando</button></div></div>`);
+   ${per}<div class="cta"><a class="btn gold" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero estudiar esto</a><button class="btn ghost" type="button" data-close>Seguir explorando</button></div></div>`);
   renderAll();
 }
 document.addEventListener("click",e=>{
@@ -383,7 +383,7 @@ function renderSueldos(){
   $("escala").innerHTML=SUELDOS.map(x=>{const a=p(x.min),b=x.max?p(x.max):100,w=Math.max(b-a,1.6),lab=a>55?`right:${100-a+1.5}%`:`left:${Math.min(b,100)+1.5}%`;
    const labPos=lab;
    return `<div class="nivel"><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div><div class="barra" role="img" aria-label="${esc(x.n)}: ${esc(x.txt)}"><i class="${x.max===null?"abierto":""}" style="left:${a}%;width:${w}%"></i><em style="${labPos}">${esc(x.txt)}</em></div></div>`;}).join("");
-  $("escalaFuentes").innerHTML=`Fuentes: (1) <a href="${PEC}" target="_blank" rel="noopener">Ponte en Carrera, MINEDU y MTPE</a>, egresados 2017 a 2019, planilla 2020; el rango va del percentil 10 al 90. (2) <a href="${G}" target="_blank" rel="noopener">Gestión, 4 de julio de 2026</a>; el diario no nombra el estudio de origen. (3) <a href="${EXTRA.fisc.url}" target="_blank" rel="noopener">convocatorias CAS del OEFA, 2026</a>. Son montos brutos o netos según la fuente y pueden variar.`;
+  $("escalaFuentes").innerHTML=`Montos referenciales. Fuentes: <a href="${PEC}" target="_blank" rel="noopener">Ponte en Carrera</a>, <a href="${G}" target="_blank" rel="noopener">Gestión (2026)</a> y <a href="${EXTRA.fisc.url}" target="_blank" rel="noopener">OEFA</a>.`;
 }
 function renderInfo(){renderSueldos();
   $("etapas").innerHTML=ETAPAS_C.map((e,k)=>`<div class="etapa${k===0?" open":""}"><button type="button" aria-expanded="${k===0}"><span class="num">${k+1}</span><span class="tt"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="det"><div><p style="margin:0">${esc(e[2])}</p></div></div></div>`).join("");
