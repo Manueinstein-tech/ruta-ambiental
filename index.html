@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c4a">
 <title>Ruta Ambiental</title>
-<meta name="claude:search" content="App web informativa y gamificada sobre la carrera de Ingeniería Ambiental de la Universidad Continental en Huancayo: qué se estudia, en qué se trabaja y casos de éxito de egresados. Se recorre un valle andino ilustrado con siete estaciones sobre un río, cada una con su ficha, el testimonio de un egresado y una misión de preguntas; se ganan puntos, niveles, sellos e insignias y hay un tablero de oportunidades. Se ve como una app de iPhone con pestañas abajo, hojas deslizantes y animaciones.">
+<meta name="claude:search" content="App web informativa y gamificada sobre la carrera de Ingeniería Ambiental de la Universidad Continental en Huancayo: qué se estudia, en qué se trabaja y casos de éxito de egresados. Se recorre un valle andino ilustrado con ocho estaciones sobre un río, cada una con su ficha, el testimonio de un egresado y una misión de preguntas; se ganan puntos, niveles, sellos e insignias y hay un tablero de oportunidades. Se ve como una app de iPhone con pestañas abajo, hojas deslizantes y animaciones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -105,6 +105,7 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 .dato b{display:block;font:900 30px/1.05 Archivo,sans-serif;font-stretch:70%;color:var(--river)}
 :root[data-theme=dark] .dato b{color:#7fd0c8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dato b{color:#7fd0c8}}
 .dato span{color:var(--soft);font-size:15px}
+.dato.sector{text-align:left;display:grid;gap:4px;align-content:start;cursor:pointer;font:inherit;transition:border-color .25s}.dato.sector:hover{border-color:var(--teal)}
 .etapas{display:grid;gap:10px}
 .etapa{border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .etapa button{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;background:none;text-align:left;min-height:64px}
@@ -155,10 +156,10 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
     <div class="wrap hero-txt">
       <p class="kicker">Carrera de Ingeniería Ambiental, Universidad Continental (Huancayo)</p>
       <h1>Descubre a qué te dedicarás como ingeniero ambiental</h1>
-      <p>Siete estaciones a lo largo del río Mantaro. En cada una conoces un campo laboral, quiénes contratan, cuánto se gana y una misión con casos reales. Entra y explora: no necesitas registrarte.</p>
+      <p>Ocho estaciones a lo largo del río Mantaro. En cada una conoces un campo laboral, quiénes contratan, cuánto se gana y una misión con casos reales. Entra y explora: no necesitas registrarte.</p>
       <div class="cta" style="margin:0"><button class="btn gold" type="button" id="empezar">Empezar la ruta</button><a class="btn ghost" href="#carrera" id="verCarrera" style="text-decoration:none;display:inline-flex;align-items:center">Conocer la carrera</a></div>
     </div>
-    <svg class="valle" id="valle" viewBox="0 0 1200 640" role="group" aria-label="Valle con siete estaciones sobre el río">
+    <svg class="valle" id="valle" viewBox="0 0 1200 640" role="group" aria-label="Valle con ocho estaciones sobre el río">
       <defs>
         <linearGradient id="nieve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0e3"/></linearGradient>
         <linearGradient id="cerro1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c9aa0"/><stop offset="1" stop-color="#5c7d80"/></linearGradient>
@@ -187,7 +188,7 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
     </svg>
     <div class="hint" id="hint">Toca una estación</div>
   </div>
-  <div class="strip"><div class="wrap sec-h" style="margin:0"><h2>Las siete estaciones</h2><div class="railnav"><button type="button" id="railPrev" aria-label="Anterior">‹</button><button type="button" id="railNext" aria-label="Siguiente">›</button></div></div>
+  <div class="strip"><div class="wrap sec-h" style="margin:0"><h2>Las ocho estaciones</h2><div class="railnav"><button type="button" id="railPrev" aria-label="Anterior">‹</button><button type="button" id="railNext" aria-label="Siguiente">›</button></div></div>
     <div class="rail" id="rail" tabindex="0" aria-label="Estaciones"></div></div>
   <div class="wrap info" id="carrera">
     <h2>¿Qué hace un ingeniero ambiental?</h2>
@@ -196,11 +197,17 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
       <div class="dato"><b>5 años</b><span>10 ciclos de formación</span></div>
       <div class="dato"><b>Bachiller</b><span>en Ingeniería Ambiental</span></div>
       <div class="dato"><b>Título</b><span>de Ingeniero Ambiental</span></div>
-      <div class="dato"><b>7 campos</b><span>laborales para elegir (están en el mapa)</span></div>
+      <div class="dato"><b>8 campos</b><span>laborales para elegir (están en el mapa)</span></div>
     </div>
     <h3 style="font-size:26px">Qué aprendes en cada etapa</h3>
     <div class="etapas" id="etapas"></div>
     <p class="note">Recorrido referencial. Los cursos exactos de cada ciclo están en la malla curricular oficial de la carrera.</p>
+  </div>
+  <div class="wrap info" id="trabajan" style="padding-top:10px">
+    <h2>Dónde han trabajado nuestros egresados</h2>
+    <p>Resumen de 13 trabajos de suficiencia profesional de Ingeniería Ambiental del repositorio de la Universidad Continental, en los que cada egresado describe el puesto con el que se tituló. Es una muestra, no un censo.</p>
+    <div class="datos"><button class="dato sector" type="button" data-ficha="mina"><b>3</b><span style="font-weight:700;color:var(--ink)">Minería</span><span>Cumplimiento de permisos, residuos industriales y tratamiento de agua en unidades mineras.</span></button><button class="dato sector" type="button" data-ficha="obra"><b>4</b><span style="font-weight:700;color:var(--ink)">Obras y SSOMA</span><span>Obras públicas y civiles, planta de beneficio minero y empresa de servicios.</span></button><button class="dato sector" type="button" data-ficha="eia"><b>3</b><span style="font-weight:700;color:var(--ink)">Monitoreo y consultoría</span><span>Laboratorio de monitoreo, consultora ambiental y vigilancia de la calidad del agua.</span></button><button class="dato sector" type="button" data-ficha="muni"><b>2</b><span style="font-weight:700;color:var(--ink)">Estado y municipios</span><span>Municipalidad distrital y Ministerio de Agricultura.</span></button><button class="dato sector" type="button" data-ficha="inv"><b>1</b><span style="font-weight:700;color:var(--ink)">Universidad</span><span>Analista del área de medio ambiente de la propia universidad.</span></button></div>
+    <p class="note">Fuente: <a href="https://repositorio.continental.edu.pe/" target="_blank" rel="noopener">Repositorio Institucional Continental</a>, trabajos de 2016 a 2025. Toca una tarjeta para ver la estación.</p>
   </div>
   <div class="wrap info" id="sueldos" style="padding-top:10px">
     <h2>¿Cuánto puede ganar un ingeniero ambiental?</h2>
@@ -402,7 +409,7 @@ footer{padding:26px 0 30px;font-size:15px;color:var(--soft)}
 {
 /* ===================== CONTENIDO (edítalo aquí) ===================== */
 const CAMPOS = [
- {id:"fisc", nombre:"Fiscalización ambiental", corto:"Fiscalización", color:"#0f4c4a", icon:"fisc", x:150, y:438,
+ {id:"fisc", nombre:"Fiscalización ambiental", corto:"Fiscalización", color:"#0f4c4a", icon:"fisc", x:110, y:0,
   hace:"Supervisa que empresas y proyectos cumplan sus compromisos ambientales y la normativa: visita instalaciones, toma muestras y revisa informes.",
   donde:"OEFA y las áreas de fiscalización de gobiernos regionales y municipalidades.",
   cursos:["Legislación ambiental","Monitoreo ambiental","Gestión ambiental"],
@@ -414,7 +421,7 @@ const CAMPOS = [
    {q:"¿Con qué comparas el resultado del efluente que sale de la planta?",
     o:["Con el color del agua del río","Con los límites máximos permisibles (LMP) de su sector","Con el promedio de otras empresas","Con la opinión de los vecinos"],c:1,
     e:"Los LMP se aplican a lo que sale por la descarga. Los estándares de calidad ambiental (ECA) se aplican al río que la recibe."}]},
- {id:"agua", nombre:"Agua y saneamiento", corto:"Agua", color:"#1d8a82", icon:"agua", x:300, y:500,
+ {id:"agua", nombre:"Agua y saneamiento", corto:"Agua", color:"#1d8a82", icon:"agua", x:245, y:0,
   hace:"Controla la calidad del agua potable, opera plantas de tratamiento de agua residual y planifica el uso del agua en la cuenca.",
   donde:"Empresas prestadoras de saneamiento (como SEDAM Huancayo), Sunass, la Autoridad Nacional del Agua y plantas de tratamiento.",
   cursos:["Tratamiento de aguas","Hidrología","Química ambiental"],
@@ -426,7 +433,7 @@ const CAMPOS = [
    {q:"¿Qué entidad regula y supervisa los servicios de agua potable y saneamiento en el Perú?",
     o:["Sunass","SENAMHI","INGEMMET","OEFA"],c:0,
     e:"Sunass es el regulador de los servicios de saneamiento que brindan las empresas prestadoras."}]},
- {id:"mina", nombre:"Minería y energía", corto:"Minería", color:"#7a5a2e", icon:"mina", x:450, y:430,
+ {id:"mina", nombre:"Minería y energía", corto:"Minería", color:"#7a5a2e", icon:"mina", x:380, y:0,
   hace:"Gestiona los impactos de operaciones mineras y energéticas: monitoreo de agua y aire, manejo de relaves y planes de cierre.",
   donde:"Áreas de medio ambiente de empresas mineras y de energía, y sus contratistas.",
   cursos:["Evaluación de impacto ambiental","Remediación de suelos","Seguridad y salud ocupacional"],
@@ -438,7 +445,19 @@ const CAMPOS = [
    {q:"¿Qué es una buena práctica para manejar ese drenaje?",
     o:["Diluirlo en el río","Dejarlo evaporar al aire libre","Captarlo y tratarlo, por ejemplo neutralizándolo, antes de descargar","Taparlo con tierra"],c:2,
     e:"El drenaje se capta y se trata para que la descarga cumpla los límites permitidos."}]},
- {id:"eia", nombre:"Consultoría y EIA", corto:"Consultoría", color:"#3c5a8a", icon:"eia", x:600, y:452,
+ {id:"obra", nombre:"Obras y seguridad (SSOMA)", corto:"Obras", color:"#a3622a", icon:"obra", x:515, y:0,
+  hace:"Cuida la seguridad, la salud ocupacional y el ambiente en obras y operaciones: identifica peligros, controla residuos y polvo y verifica que se cumplan los planes de manejo.",
+  donde:"Contratistas de construcción, obras públicas, plantas de beneficio y empresas de servicios industriales.",
+  cursos:["Seguridad y salud ocupacional","Gestión de residuos","Sistemas integrados de gestión"],
+  persona:null, preguntas:["Qué revisa al iniciar una jornada","Cómo se maneja un incidente","Qué certificaciones le pidieron"],
+  mision:[
+   {q:"Al empezar una excavación en la obra, ¿qué documento revisas con la cuadrilla?",
+    o:["La planilla de pagos","El IPERC: la identificación de peligros, la evaluación de riesgos y sus controles","El cronograma de compras","El plano de acabados"],c:1,
+    e:"El IPERC lista los peligros de cada tarea y los controles que se aplican antes de trabajar. Se revisa con el equipo y se actualiza cuando la tarea cambia."},
+   {q:"En la obra se acumulan restos de pintura, aceites y trapos con solvente. ¿Cómo se manejan?",
+    o:["Se mezclan con el desmonte","Se queman en la obra","Se separan como residuos peligrosos y se entregan a una empresa operadora autorizada","Se dejan en el contenedor municipal"],c:2,
+    e:"Los residuos peligrosos se segregan, se almacenan aparte y los recoge una empresa operadora registrada, que los registra en un manifiesto."}]},
+ {id:"eia", nombre:"Consultoría y EIA", corto:"Consultoría", color:"#3c5a8a", icon:"eia", x:650, y:0,
   hace:"Elabora estudios de impacto ambiental e instrumentos de gestión para que un proyecto obtenga su certificación ambiental.",
   donde:"Consultoras ambientales inscritas en el registro del SENACE, y entidades del Estado que evalúan estudios.",
   cursos:["Evaluación de impacto ambiental","Ecología","Sistemas de información geográfica"],
@@ -450,7 +469,7 @@ const CAMPOS = [
    {q:"La línea base de un EIA describe…",
     o:["El presupuesto del proyecto","El estado del ambiente antes del proyecto: agua, aire, suelo, flora, fauna y población","El diseño de la planta","El plan de ventas"],c:1,
     e:"La línea base es la foto del lugar antes del proyecto. Con ella se miden después los cambios."}]},
- {id:"muni", nombre:"Gestión municipal y residuos", corto:"Residuos", color:"#5b7f2a", icon:"muni", x:760, y:540,
+ {id:"muni", nombre:"Gestión municipal y residuos", corto:"Residuos", color:"#5b7f2a", icon:"muni", x:785, y:0,
   hace:"Diseña planes de residuos sólidos, programas de segregación y reciclaje, áreas verdes y educación ambiental para la ciudad.",
   donde:"Municipalidades distritales y provinciales, y gobiernos regionales.",
   cursos:["Gestión de residuos sólidos","Educación ambiental","Gestión ambiental"],
@@ -462,7 +481,7 @@ const CAMPOS = [
    {q:"Un mercado genera mucho residuo orgánico. ¿Qué propones?",
     o:["Separarlo en la fuente y compostarlo","Mezclarlo con todo lo demás","Quemarlo cada noche","Echarlo al río"],c:0,
     e:"Separado en la fuente, lo orgánico se convierte en compost y deja de ocupar espacio en el relleno."}]},
- {id:"inv", nombre:"Investigación y laboratorio", corto:"Investigación", color:"#6a3c8a", icon:"inv", x:920, y:498,
+ {id:"inv", nombre:"Investigación y laboratorio", corto:"Investigación", color:"#6a3c8a", icon:"inv", x:920, y:0,
   hace:"Analiza muestras y estudia la contaminación con datos, estadística y teledetección. Publica artículos y participa en proyectos.",
   donde:"Universidades, laboratorios acreditados ante INACAL e institutos de investigación como el IGP.",
   cursos:["Estadística","Metodología de la investigación","Teledetección"],
@@ -474,7 +493,7 @@ const CAMPOS = [
    {q:"Tienes 120 mediciones de oxígeno disuelto de dos zonas. Antes de elegir la prueba estadística, ¿qué revisas?",
     o:["El color del gráfico","Nada: uso siempre la t de Student","La normalidad de los datos, por ejemplo con Kolmogorov-Smirnov","Borro los valores raros"],c:2,
     e:"Según la normalidad eliges una prueba paramétrica o no paramétrica. Con más de 50 datos se suele usar Kolmogorov-Smirnov."}]},
- {id:"emp", nombre:"Emprendimiento verde", corto:"Emprendimiento", color:"#b3306d", icon:"emp", x:1080, y:452,
+ {id:"emp", nombre:"Emprendimiento verde", corto:"Emprendimiento", color:"#b3306d", icon:"emp", x:1070, y:0,
   hace:"Crea negocios de economía circular, reciclaje, energía solar o consultoría propia, que resuelven un problema ambiental y generan ingresos.",
   donde:"Empresa propia, startups, ONG y programas de incubación.",
   cursos:["Formulación de proyectos","Economía ambiental","Innovación"],
@@ -505,12 +524,12 @@ const BRECHAS=[["Oportunidades profesionales",-0.95],["Investigación e innovaci
 const NIVELES=[["Explorador",0],["Aprendiz",80],["Investigador",200],["Profesional",340]];
 const INSIGNIAS=[
  {n:"Primer paso", d:"Visita tu primera estación.", c:"#1d8a82", ok:s=>s.vis.length>=1},
- {n:"Cartógrafo", d:"Visita las siete estaciones.", c:"#3c5a8a", ok:s=>s.vis.length>=7},
+ {n:"Cartógrafo", d:"Visita las ocho estaciones.", c:"#3c5a8a", ok:s=>s.vis.length>=CAMPOS.length},
  {n:"Fiscalizador", d:"Misión de fiscalización sin errores.", c:"#0f4c4a", ok:s=>s.mis.fisc===2},
  {n:"Guardián del agua", d:"Misión de agua sin errores.", c:"#2a8f88", ok:s=>s.mis.agua===2},
  {n:"Analista de campo", d:"Completa cinco misiones.", c:"#6a3c8a", ok:s=>Object.keys(s.mis).length>=5},
  {n:"Cazador de oportunidades", d:"Abre tres portales de oportunidades.", c:"#b3306d", ok:s=>s.ops.length>=3},
- {n:"Ruta completa", d:"Las siete misiones sin errores.", c:"#e7aa22", ok:s=>CAMPOS.every(c=>s.mis[c.id]===2)}
+ {n:"Ruta completa", d:"Las ocho misiones sin errores.", c:"#e7aa22", ok:s=>CAMPOS.every(c=>s.mis[c.id]===2)}
 ];
 /* ===================== fin del contenido ===================== */
 
@@ -532,6 +551,7 @@ const CASOS=[
   campo:"muni", leccion:"La experiencia laboral como analista ambiental también es un camino para obtener el título profesional."}
 ];
 const G="https://gestion.pe/economia/management-empleo/ingenieria-ambiental-sectores-que-impulsan-sueldos-de-profesionales-verdes-hasta-s-12500-noticia/";
+const R="https://repositorio.continental.edu.pe/";
 const PEC="https://ponteencarrera.minedu.gob.pe/pec-portal-web/Inicio/como-va-el-empleo";
 const SUELDOS=[
  {n:"Primer empleo",d:"Jóvenes de 18 a 29 años en planilla (Ponte en Carrera, familia Ecología y Medio Ambiente)",min:1000,max:2800,txt:"Promedio S/ 1,840",f:1},
@@ -544,10 +564,11 @@ const SUELDOS=[
 const EXTRA={
  fisc:{emp:["OEFA (oficinas desconcentradas en regiones)","Gobierno Regional Junín","Municipalidades"],sueldo:"Especialista ambiental del OEFA (CAS 2026): S/ 8,000 al mes, con título, colegiatura y experiencia. Ejecutivo de supervisión ambiental: S/ 11,500.",src:"Convocatorias CAS del OEFA 2026",url:"https://www.convocatoriasdetrabajo.com/oportunidad-laboral-cas-139-ejecutivo-supervision-ambiental-oefa-lima-636401.html"},
  agua:{emp:["SEDAM Huancayo","Sunass","Autoridad Nacional del Agua","Plantas de tratamiento de agua"],sueldo:null},
- mina:{emp:["Chinalco Perú (Toromocho, Morococha)","Volcan (Yauli)","UM Yauricocha","Contratistas mineros"],sueldo:"Junior al empezar: S/ 2,100 a 4,500. En gerencias ambientales de minería y energía: más de S/ 12,500.",src:"Gestión, 4 de julio de 2026",url:G},
- eia:{emp:["Consultoras inscritas en el SENACE","Laboratorios acreditados","SENACE"],sueldo:"Con 3 a 5 años de experiencia en consultoras privadas y laboratorios: S/ 3,500 a 8,000.",src:"Gestión, 4 de julio de 2026",url:G},
- muni:{emp:["Municipalidad Provincial de Huancayo","Municipalidades distritales (El Tambo, Chilca)","Gobierno Regional Junín"],sueldo:null},
- inv:{emp:["Universidades","Laboratorios acreditados ante INACAL","IGP (Observatorio de Huancayo)","Programas de Prociencia"],sueldo:null},
+ mina:{emp:["Chinalco Perú (Toromocho, Morococha)","Volcan (Yauli)","UM Yauricocha","Contratistas mineros"],tsp:["Anglo American Quellaveco: especialista de cumplimiento ambiental","contratista de residuos industriales para la Compañía Minera Chungar","tratamiento de agua potable en una unidad minera"],sueldo:"Junior al empezar: S/ 2,100 a 4,500. En gerencias ambientales de minería y energía: más de S/ 12,500.",src:"Gestión, 4 de julio de 2026",url:G},
+ eia:{emp:["Consultoras inscritas en el SENACE","Laboratorios acreditados","SENACE"],tsp:["una consultora ambiental de Huancayo","Inspectorate Services Perú: auxiliar de campo en monitoreo ambiental","vigilancia de la calidad del agua en Moquegua"],sueldo:"Con 3 a 5 años de experiencia en consultoras privadas y laboratorios: S/ 3,500 a 8,000.",src:"Gestión, 4 de julio de 2026",url:G},
+ muni:{emp:["Municipalidad Provincial de Huancayo","Municipalidades distritales (El Tambo, Chilca)","Gobierno Regional Junín"],tsp:["Municipalidad distrital de Velille (Cusco)","Ministerio de Agricultura: gestión de residuos agrarios"],sueldo:null},
+ obra:{emp:["Contratistas de construcción","Obras públicas","Plantas de beneficio minero","Empresas de servicios industriales"],tsp:["asistente SSOMA en una obra pública en Huancayo","medio ambiente en obras de construcción civil","SSOMA en una planta de beneficio minero","riesgos y contingencias en Eulen del Perú"],sueldo:null},
+ inv:{tsp:["analista de medio ambiente en la Universidad Continental"],emp:["Universidades","Laboratorios acreditados ante INACAL","IGP (Observatorio de Huancayo)","Programas de Prociencia"],sueldo:null},
  emp:{emp:["Tu propia empresa o consultora","Startups de economía circular","ONG ambientales"],sueldo:null}
 };
 const KEY="ruta-ambiental-v1",$=i=>document.getElementById(i),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -561,6 +582,7 @@ const ganadas=()=>INSIGNIAS.filter(b=>b.ok(S)).map(b=>b.n);
 
 /* ---------- ilustraciones ---------- */
 const ICON={
+ obra:`<path d="M300 200 V70 H372 M300 70 L270 70 M340 70 V112" stroke="#2d2a24" stroke-width="8" fill="none"/><path d="M300 92 L322 70 M300 118 L322 92 M300 144 L322 118" stroke="#2d2a24" stroke-width="5"/><rect x="330" y="112" width="22" height="18" fill="#c46f2b"/><path d="M222 186a44 44 0 0 1 88 0z" fill="#e7aa22"/><rect x="212" y="184" width="108" height="12" rx="6" fill="#e7aa22"/><path d="M266 144v40" stroke="#fff" stroke-width="6"/>`,
  fisc:`<rect x="230" y="70" width="96" height="124" rx="10" fill="#fff"/><rect x="258" y="60" width="40" height="18" rx="6" fill="#e7aa22"/><path d="M248 108h60M248 128h60M248 148h40" stroke="#9fb3b0" stroke-width="6" stroke-linecap="round"/><circle cx="318" cy="168" r="30" fill="none" stroke="#10201f" stroke-width="9"/><path d="M340 190l24 24" stroke="#10201f" stroke-width="11" stroke-linecap="round"/>`,
  agua:`<path d="M280 54c34 46 52 74 52 100a52 52 0 0 1-104 0c0-26 18-54 52-100z" fill="#bff0e9"/><path d="M256 156a26 26 0 0 0 26 26" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M190 206c20-10 40 10 60 0s40 10 60 0 40 10 60 0" stroke="#fff" stroke-width="6" fill="none"/>`,
  mina:`<path d="M250 200 L280 70 L310 200 M262 150 h36 M268 120 h24" stroke="#2d2a24" stroke-width="9" fill="none"/><circle cx="280" cy="72" r="14" fill="#e7aa22" stroke="#2d2a24" stroke-width="6"/><rect x="314" y="168" width="64" height="30" rx="5" fill="#c46f2b"/><circle cx="328" cy="204" r="9" fill="#2d2a24"/><circle cx="364" cy="204" r="9" fill="#2d2a24"/><path d="M318 166 l10-14h40l6 14" fill="#7a5a2e"/>`,
@@ -582,7 +604,8 @@ function dibujo(c,h){
 }
 
 /* ---------- mapa ---------- */
-function renderMapa(){
+function ubicar(){const p=document.querySelector('#valle path.agua');if(!p)return;const L=p.getTotalLength();CAMPOS.forEach(c=>{let lo=0,hi=L;for(let i=0;i<30;i++){const m=(lo+hi)/2;p.getPointAtLength(m).x<c.x?lo=m:hi=m;}c.y=Math.round(p.getPointAtLength(lo).y)-4;});}
+function renderMapa(){if(!CAMPOS[0].y)ubicar();
   $("estaciones").innerHTML=CAMPOS.map((c,k)=>{
     const d=S.vis.includes(c.id),ly=k%2?c.y+62:c.y-58;
     return `<g class="st${d?" done":""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.nombre)}${d?", visitada":""}">
@@ -592,7 +615,7 @@ function renderMapa(){
      <text class="n" x="${c.x}" y="${c.y-16}" text-anchor="middle">${d?"✓":k+1}</text></g>
      <text class="lab" x="${c.x}" y="${ly}" text-anchor="${k===0?"start":k===CAMPOS.length-1?"end":"middle"}" dx="${k===0?-30:k===CAMPOS.length-1?30:0}">${esc(c.corto)}</text></g>`;}).join("");
   $("rail").innerHTML=CAMPOS.map((c,k)=>`<button class="mini" type="button" data-ficha="${c.id}">${escena(c,150)}<span>${k+1}. ${esc(c.nombre)}<em>${S.vis.includes(c.id)?"Visitada":"Nueva"}</em></span></button>`).join("");
-  $("hint").textContent=S.vis.length?`${S.vis.length} de 7 estaciones visitadas`:"Toca una estación";
+  $("hint").textContent=S.vis.length?`${S.vis.length} de ${CAMPOS.length} estaciones visitadas`:"Toca una estación";
 }
 
 /* ---------- navegación con transiciones ---------- */
@@ -643,7 +666,7 @@ function ficha(id){
    :`<div class="persona"><div class="av">?</div><div><b>Testimonio por grabar</b><div style="color:var(--soft);font-size:15px">Aquí aparecerá un egresado o profesional real de este campo, con su foto y un video de 2 a 3 minutos.</div><ul>${c.preguntas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
   abrirHoja(`<div style="position:relative">${escena(c,210)}<span class="grab"></span><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
    <div class="sbody"><h2 id="sheetTitle">${esc(c.nombre)}</h2><p>${esc(c.hace)}</p>
-   <div class="facts"><div><b>Dónde se trabaja</b>${esc(c.donde)}${EXTRA[c.id]?`<div class="emp">${EXTRA[c.id].emp.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}</div><div><b>Cuánto se gana</b>${EXTRA[c.id]?.sueldo?`${esc(EXTRA[c.id].sueldo)} <a href="${esc(EXTRA[c.id].url)}" target="_blank" rel="noopener">Fuente: ${esc(EXTRA[c.id].src)}</a>`:"Varía según el empleador. Mira la escala general de la carrera."} <a href="#sueldos" data-close data-ir-sueldos>Ver escala de sueldos</a></div><div><b>Cursos de la carrera que más usas</b><div class="cursos">${c.cursos.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div></div>
+   <div class="facts"><div><b>Dónde se trabaja</b>${esc(c.donde)}${EXTRA[c.id]?`<div class="emp">${EXTRA[c.id].emp.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${EXTRA[c.id]?.tsp?`<p style="margin:10px 0 0"><b style="display:inline">Egresados de la Continental que trabajaron aquí:</b> ${EXTRA[c.id].tsp.map(esc).join("; ")}. <a href="${R}" target="_blank" rel="noopener">Fuente: Repositorio Institucional Continental</a></p>`:""}</div><div><b>Cuánto se gana</b>${EXTRA[c.id]?.sueldo?`${esc(EXTRA[c.id].sueldo)} <a href="${esc(EXTRA[c.id].url)}" target="_blank" rel="noopener">Fuente: ${esc(EXTRA[c.id].src)}</a>`:"Varía según el empleador. Mira la escala general de la carrera."} <a href="#sueldos" data-close data-ir-sueldos>Ver escala de sueldos</a></div><div><b>Cursos de la carrera que más usas</b><div class="cursos">${c.cursos.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div></div>
    ${per}<div class="cta"><button class="btn gold" type="button" data-mision="${c.id}">${m===undefined?"Jugar la misión":"Repetir misión ("+m+" de 2)"}</button><button class="btn ghost" type="button" data-close>Seguir explorando</button></div></div>`);
   renderAll();
 }
@@ -721,7 +744,7 @@ function renderLibreta(){
   const n=nivel(),i=NIVELES.indexOf(n),sig=NIVELES[i+1],f=sig?(S.pts-n[1])/(sig[1]-n[1]):1;
   $("bigPts").textContent=S.pts; $("bigArc").style.strokeDashoffset=540.4*(1-f);
   $("levels").innerHTML=NIVELES.map(l=>`<li class="${l===n?"on":""}"><span>${l[0]}</span><span>${l[1]} pts</span></li>`).join("");
-  $("sellosTxt").textContent=`${S.vis.length} de 7 estaciones visitadas`;
+  $("sellosTxt").textContent=`${S.vis.length} de ${CAMPOS.length} estaciones visitadas`;
   $("sellos").innerHTML=CAMPOS.map(c=>`<div class="sello${S.vis.includes(c.id)?" on":""}">${esc(c.corto)}</div>`).join("");
   $("badges").innerHTML=INSIGNIAS.map(b=>{const on=b.ok(S);return `<div class="badge${on?"":" off"}">${medalla(b.c,on)}<div><b>${esc(b.n)}</b><span>${esc(b.d)}</span></div></div>`;}).join("");
   $("perfilTxt").textContent=S.perfil==="escolar"?"Perfil: escolar":S.perfil==="estudiante"?`Perfil: estudiante${S.ciclo?" de "+S.ciclo+".º ciclo":""}`:"Perfil opcional: elígelo si quieres que las oportunidades se filtren por tu etapa.";
@@ -777,7 +800,7 @@ function renderSueldos(){
 function renderInfo(){renderSueldos();
   $("etapas").innerHTML=ETAPAS_C.map((e,k)=>`<div class="etapa${k===0?" open":""}"><button type="button" aria-expanded="${k===0}"><span class="num">${k+1}</span><span class="tt"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="det"><div><p style="margin:0">${esc(e[2])}</p></div></div></div>`).join("");
   $("cgrid").innerHTML=CASOS.map((c,k)=>`<button class="caso" type="button" data-caso="${k}"><span class="top"><span class="ini" style="background:${c.c}">${esc(c.n.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span><span><h3>${esc(c.n)}</h3><span class="rol">${esc(c.rol)}</span></span></span><span class="logro">${esc(c.logro)}</span><span class="src">Fuente: ${esc(c.fuente)}</span></button>`).join("")
-   +`<div class="caso invita"><span class="top"><span class="ini" style="background:var(--line);color:var(--ink)">+</span><span><h3>Tu historia puede estar aquí</h3><span class="rol">Egresado de Ingeniería Ambiental</span></span></span><span style="color:var(--soft)">Si egresaste y trabajas en alguno de los siete campos, escribe a la coordinación de la carrera para grabar tu testimonio y aparecer en la ruta.</span></div>`;
+   +`<div class="caso invita"><span class="top"><span class="ini" style="background:var(--line);color:var(--ink)">+</span><span><h3>Tu historia puede estar aquí</h3><span class="rol">Egresado de Ingeniería Ambiental</span></span></span><span style="color:var(--soft)">Si egresaste y trabajas en alguno de los ocho campos, escribe a la coordinación de la carrera para grabar tu testimonio y aparecer en la ruta.</span></div>`;
 }
 $("etapas")?.addEventListener("click",e=>{const b=e.target.closest(".etapa button");if(!b)return;const et=b.parentElement,o=!et.classList.contains("open");et.classList.toggle("open",o);b.setAttribute("aria-expanded",o);});
 document.addEventListener("click",e=>{const c=e.target.closest("[data-caso]");if(!c)return;const k=CASOS[+c.dataset.caso],camp=CAMPOS.find(x=>x.id===k.campo);
