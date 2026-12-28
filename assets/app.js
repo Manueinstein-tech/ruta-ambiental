@@ -399,4 +399,62 @@ function renderAll(){renderHud();renderMapa();renderMisiones();renderLibreta();}
 if(S.perfil==="estudiante"&&S.ciclo){const n=+S.ciclo;filtro=n<=4?"inicial":n<=7?"media":"final";}else if(S.perfil==="escolar")filtro="escolar";
 const arrancar=d=>{if(d?.S)S=Object.assign(S,d.S);renderAll();renderOps();renderInfo();const h=location.hash.slice(1);if(h)setTimeout(()=>$(SECC[h]||h)?.scrollIntoView(),200);};
 hot?.ready?hot.ready(arrancar):arrancar(hot?.data??{});
+
+/* ---------- test vocacional ---------- */
+const PREG=[
+ ["¿Dónde te imaginas trabajando?",[["Al aire libre, en el campo",["fisc","mina","eia"]],["En un laboratorio",["inv","agua"]],["Planificando en una oficina",["eia","muni"]],["Dirigiendo mi propia empresa",["emp"]]]],
+ ["¿Qué problema te gustaría resolver?",[["Ríos y agua contaminada",["agua","fisc"]],["La basura de la ciudad",["muni","emp"]],["El impacto de minas y obras",["mina","obra"]],["El cambio climático",["inv","emp","eia"]]]],
+ ["¿Qué disfrutas más?",[["Que se cumplan las reglas",["fisc","obra"]],["Experimentar y analizar datos",["inv","agua"]],["Organizar proyectos con personas",["muni","eia"]],["Inventar y vender ideas",["emp"]]]],
+ ["¿Cómo te ves en diez años?",[["Supervisor en una mina o una obra",["mina","obra"]],["Especialista en una entidad del Estado",["fisc","agua","muni"]],["Investigador o docente",["inv"]],["Dueño de una consultora o startup",["eia","emp"]]]],
+ ["¿Qué cursos del colegio te gustan más?",[["Química y biología",["agua","inv"]],["Matemática y física",["mina","obra"]],["Ciencias sociales y comunicación",["muni","eia","fisc"]],["Arte, tecnología y emprendimiento",["emp"]]]]
+];
+function iniciarTest(){
+  const box=document.getElementById("testCuerpo"); if(!box)return;
+  let i=0,pts={};
+  const dibujar=()=>{
+    if(i<PREG.length){const [q,ops]=PREG[i];
+      box.innerHTML=`<div class="barrita"><i style="width:${i/PREG.length*100}%"></i></div><div class="paso-in"><span class="num">Pregunta ${i+1} de ${PREG.length}</span><h3>${esc(q)}</h3><div class="opc">${ops.map((o,k)=>`<button type="button" data-k="${k}">${esc(o[0])}</button>`).join("")}</div></div>`;
+      return;}
+    const top=Object.entries(pts).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>CAMPOS.find(c=>c.id===x[0])).filter(Boolean);
+    box.innerHTML=`<div class="barrita"><i style="width:100%"></i></div><div class="paso-in"><span class="num">Tu resultado</span><h3>Estos campos van contigo</h3>
+     ${top.map(c=>`<div class="res"><img src="img/${c.foto||c.id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(c.nombre)}</b><span>${esc(c.hace)}</span></div></div>`).join("")}
+     <div class="acc"><button class="btn" type="button" data-ficha="${top[0]?.id}">Ver ${esc(top[0]?.corto||"el campo")}</button><a class="btn ghost" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a><button class="btn ghost" type="button" id="testOtra">Repetir el test</button></div></div>`;
+    document.getElementById("testOtra").onclick=()=>{i=0;pts={};dibujar();};
+  };
+  box.addEventListener("click",e=>{const b=e.target.closest(".opc button");if(!b)return;PREG[i][1][+b.dataset.k][1].forEach(id=>pts[id]=(pts[id]||0)+1);i++;dibujar();});
+  dibujar();
+}
+iniciarTest();
+
+/* ---------- simulador de sueldo ---------- */
+{const r=document.getElementById("simuRango");
+ if(r){const NIV=[0,1,2,4,5];
+  const pintar=()=>{const x=SUELDOS[NIV[+r.value]];
+    document.getElementById("simuMonto").textContent=x.txt.replace("Promedio ","");
+    document.getElementById("simuNivel").textContent=x.n;
+    document.getElementById("simuDesc").textContent=x.d;
+    document.querySelectorAll("#escala .nivel").forEach((el,k)=>el.classList.toggle("activo",k===NIV[+r.value]));};
+  r.addEventListener("input",pintar);setTimeout(pintar,50);}}
+
+/* ---------- plan marcable ---------- */
+{const pasos=document.querySelectorAll(".paso li");
+ if(pasos.length){let plan={};try{plan=JSON.parse(localStorage.getItem("ra-plan")||"{}");}catch(e){}
+  pasos.forEach((li,k)=>{const t=li.textContent;li.innerHTML=`<label><input type="checkbox" data-k="${k}"${plan[k]?" checked":""}><span>${esc(t)}</span></label>`;});
+  const total=pasos.length,act=()=>{const n=document.querySelectorAll(".paso input:checked").length;const b=document.getElementById("planB");if(b){b.textContent=`${n} de ${total}`;document.getElementById("planI").style.width=(n/total*100)+"%";}};
+  document.addEventListener("change",e=>{const c=e.target.closest(".paso input");if(!c)return;plan[c.dataset.k]=c.checked;try{localStorage.setItem("ra-plan",JSON.stringify(plan));}catch(_){}act();});
+  act();}}
+
+/* ---------- filtro de certificaciones ---------- */
+{const sel=document.getElementById("certSel");
+ if(sel){const cards=[...document.querySelectorAll(".certs .cert")];
+  sel.innerHTML=`<button type="button" data-c="-1" aria-pressed="true">Todas</button>`+cards.map((c,k)=>`<button type="button" data-c="${k}" aria-pressed="false">${esc(c.querySelector("h3").textContent)}</button>`).join("");
+  sel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=+b.dataset.c;sel.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cards.forEach((c,j)=>c.classList.toggle("oculto",k>=0&&j!==k));});}}
+
+/* ---------- cifras animadas y aparición al hacer scroll ---------- */
+{const reducir=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const contar=el=>{const fin=parseInt(el.textContent.replace(/\D/g,""),10);if(!fin||reducir)return;const t0=performance.now();
+   const f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-(1-k)**3;el.textContent=Math.round(fin*e).toLocaleString("es-PE");if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("vis");x.target.querySelectorAll(".logros .logro b").forEach(contar);if(x.target.matches(".logros"))x.target.querySelectorAll(".logro b").forEach(contar);io.unobserve(x.target);}}),{threshold:.15});
+ document.querySelectorAll(".cab,.fotocards,.campos,.historia,.logros,.hitos,.vol,.linea,.certs,.revisa,.ideas,.escala,.test,.simu,.datos,.porque-box").forEach(el=>{el.classList.add("rev");io.observe(el);});}
+
 }

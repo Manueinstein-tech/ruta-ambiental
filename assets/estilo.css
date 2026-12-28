@@ -475,3 +475,61 @@ a.fcard:hover{box-shadow:0 14px 30px #6400c31f;transform:translateY(-2px)}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px}
 .idea{padding:18px;border-radius:12px;border:1px dashed #c9b4ec;background:#fff}
 .idea b{display:block;margin-bottom:4px}.idea span{color:var(--soft);font-size:15px}
+
+/* aparición al hacer scroll */
+.rev{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rev.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none}}
+.portada2 h1,.portada2 p,.portada2 .eti,.portada2 .txt>div{animation:subir .8s cubic-bezier(.2,.8,.2,1) both}
+.portada2 p{animation-delay:.12s}.portada2 .txt>div{animation-delay:.22s}
+@keyframes subir{from{opacity:0;transform:translateY(16px)}}
+.portada2 .foto{animation:acercar 14s ease-out both}
+@keyframes acercar{from{background-size:112%}to{background-size:100%}}
+@media(max-width:860px){@keyframes acercar{from{background-size:cover}to{background-size:cover}}}
+.fcard img,.mini .artbox img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
+/* test */
+.test{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 48px #6400c31a}
+.test .lado{background:var(--uc) url(../img/bienvenida.jpg) center/cover;position:relative;min-height:340px}
+.test .lado::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#6400c3e6,#3f0080cc)}
+.test .lado div{position:relative;color:#fff;padding:36px}
+.test .lado h2{font-size:clamp(28px,3.2vw,38px);text-transform:uppercase;font-stretch:72%;margin:0 0 12px}
+.test .lado p{color:#efe6fb;margin:0}
+.test .cuerpo{padding:32px 34px;min-height:340px;display:flex;flex-direction:column}
+.test .barrita{height:8px;border-radius:4px;background:var(--uc-claro);overflow:hidden;margin-bottom:18px}
+.test .barrita i{display:block;height:100%;width:0;background:var(--uc);transition:width .4s ease}
+.test .num{font-weight:700;color:var(--uc);font-size:14px}
+.test h3{font-size:24px;margin:6px 0 16px}
+.test .opc{display:grid;gap:10px}
+.test .opc button{text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;transition:border-color .2s,background .2s,transform .15s}
+.test .opc button:hover{border-color:var(--uc);background:var(--uc-claro)}
+.test .opc button:active{transform:scale(.98)}
+.test .paso-in{animation:entrar .35s ease both}
+@keyframes entrar{from{opacity:0;transform:translateX(16px)}}
+.test .res{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:14px;border-radius:14px;background:var(--uc-claro);margin:10px 0}
+.test .res img{width:120px;height:90px;object-fit:cover;border-radius:10px}
+.test .res b{display:block;font-size:19px}.test .res span{color:var(--soft);font-size:14.5px}
+.test .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:14px}
+@media(max-width:820px){.test{grid-template-columns:1fr}.test .lado{min-height:0}.test .cuerpo{padding:24px}}
+/* simulador */
+.simu{padding:30px;border-radius:18px;background:var(--uc);color:#fff;margin-bottom:30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.simu h2{font-size:clamp(24px,2.8vw,32px);margin:0 0 8px}.simu p{margin:0;color:#efe6fb}
+.simu .monto{font:800 clamp(34px,4.6vw,54px)/1 Archivo,sans-serif;font-stretch:75%;margin:6px 0 6px}
+.simu .nivelsel{font-weight:700;color:#dccdf5}
+.simu input[type=range]{width:100%;accent-color:#fff;margin:14px 0 6px}
+.simu .marcas{display:flex;justify-content:space-between;font-size:12.5px;color:#dccdf5}
+@media(max-width:760px){.simu{grid-template-columns:1fr}}
+.nivel.activo{border-color:var(--uc);box-shadow:0 0 0 3px #6400c333}
+/* plan marcable */
+.paso li{list-style:none;margin-left:-18px}
+.paso label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:var(--ink)}
+.paso input{width:18px;height:18px;margin-top:3px;accent-color:var(--uc);flex:none}
+.paso input:checked+span{text-decoration:line-through;color:var(--soft)}
+.planbar{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:14px 18px;border-radius:12px;background:var(--uc-claro)}
+.planbar .t{flex:1;height:10px;border-radius:5px;background:#fff;overflow:hidden}.planbar .t i{display:block;height:100%;width:0;background:var(--uc);transition:width .4s ease}
+.planbar b{white-space:nowrap}
+/* filtro de certificaciones */
+.chipsel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chipsel button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
+.chipsel button[aria-pressed=true]{background:var(--uc);border-color:var(--uc);color:#fff}
+.cert.oculto{display:none}

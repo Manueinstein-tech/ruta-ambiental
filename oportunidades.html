@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/estilo.css?v=202612281656">
+<link rel="stylesheet" href="assets/estilo.css?v=202612281702">
 </head>
 <body>
 <header class="nav" id="topbar"><div class="wrap">
@@ -50,7 +50,7 @@
 
 <section class="bloque" id="perfil"><div class="wrap">
   <div class="cab"><span class="eti2">Tu perfil ciclo a ciclo</span><h2>Un plan para egresar con un perfil llamativo</h2><p>No hace falta hacerlo todo: avanza un poco cada ciclo y al final tendrás un CV que destaque.</p></div>
-  <div class="linea">
+  <div class="planbar"><span>Tu plan</span><span class="t"><i id="planI"></i></span><b id="planB">0 de 16</b></div><p class="note" style="margin:-10px 0 18px">Marca lo que ya hiciste: se guarda en tu navegador.</p><div class="linea">
     <div class="paso"><span class="cic">1.º y 2.º ciclo</span><h3>Explora</h3><ul><li>Únete a un voluntariado ambiental</li><li>Empieza inglés y Excel</li><li>Crea tu perfil de LinkedIn</li><li>Visita la Feria de Proyectos</li></ul></div>
     <div class="paso"><span class="cic">3.º a 5.º ciclo</span><h3>Aprende herramientas</h3><ul><li>Curso de ArcGIS o QGIS</li><li>Fundamentos de ISO 14001</li><li>Entra a un semillero de investigación</li><li>Presenta tu primer proyecto en la feria</li></ul></div>
     <div class="paso"><span class="cic">6.º a 8.º ciclo</span><h3>Especialízate</h3><ul><li>Postula a un PEU (OEFA, Sunass, ANA)</li><li>Certifícate según tu campo</li><li>Participa en congresos y hackatones</li><li>Si tienes un invento, postúlalo a Patenta</li></ul></div>
@@ -60,7 +60,7 @@
 
 <section class="bloque gris" id="certificaciones"><div class="wrap">
   <div class="cab"><span class="eti2">Certificaciones</span><h2>Qué cursar según lo que quieras ser</h2><p>Elige el campo que más te atrae y suma estas certificaciones a las tres que ya obtienes en la carrera.</p></div>
-  <div class="certs"><div class="cert"><h3>Fiscalización y gestión ambiental</h3><p class="para">Si quieres trabajar en el OEFA, municipios o el área ambiental de una empresa.</p><div class="tags"><span>ISO 14001 (auditor interno)</span><span>Fiscalización ambiental (OEFA)</span><span>Normativa: ECA y LMP</span><span>Gestión de residuos sólidos</span></div></div><div class="cert"><h3>Agua y saneamiento</h3><p class="para">Si te atraen las plantas de tratamiento, Sunass o la ANA.</p><div class="tags"><span>Operación de PTAR y PTAP</span><span>Monitoreo de calidad del agua</span><span>Gestión de cuencas</span><span>AutoCAD o Civil 3D básico</span></div></div><div class="cert"><h3>Minería, energía y obras</h3><p class="para">Si quieres trabajar en una mina, una obra o una empresa de energía.</p><div class="tags"><span>ISO 45001 (seguridad y salud)</span><span>Sistemas integrados de gestión (SIG)</span><span>Planes de cierre y relaves</span><span>Manejo de materiales peligrosos</span></div></div><div class="cert"><h3>Consultoría y estudios de impacto</h3><p class="para">Si quieres elaborar o evaluar estudios ambientales.</p><div class="tags"><span>Instrumentos de gestión ambiental y SEIA</span><span>Línea base y monitoreo ambiental</span><span>ArcGIS o QGIS</span><span>Participación ciudadana</span></div></div><div class="cert"><h3>Cambio climático y sostenibilidad</h3><p class="para">Si te interesan las empresas, la banca o las ONG con metas de sostenibilidad.</p><div class="tags"><span>Huella de carbono (ISO 14064, GHG Protocol)</span><span>Reportes de sostenibilidad (GRI)</span><span>Economía circular</span><span>Inglés intermedio o avanzado</span></div></div><div class="cert"><h3>Investigación y datos</h3><p class="para">Si quieres investigar, trabajar en un laboratorio o seguir un posgrado.</p><div class="tags"><span>Estadística con R o Python</span><span>Teledetección (Google Earth Engine)</span><span>Redacción científica</span><span>Excel y Power BI</span></div></div></div>
+  <div class="chipsel" id="certSel" role="group" aria-label="Elige tu especialidad"></div><div class="certs"><div class="cert"><h3>Fiscalización y gestión ambiental</h3><p class="para">Si quieres trabajar en el OEFA, municipios o el área ambiental de una empresa.</p><div class="tags"><span>ISO 14001 (auditor interno)</span><span>Fiscalización ambiental (OEFA)</span><span>Normativa: ECA y LMP</span><span>Gestión de residuos sólidos</span></div></div><div class="cert"><h3>Agua y saneamiento</h3><p class="para">Si te atraen las plantas de tratamiento, Sunass o la ANA.</p><div class="tags"><span>Operación de PTAR y PTAP</span><span>Monitoreo de calidad del agua</span><span>Gestión de cuencas</span><span>AutoCAD o Civil 3D básico</span></div></div><div class="cert"><h3>Minería, energía y obras</h3><p class="para">Si quieres trabajar en una mina, una obra o una empresa de energía.</p><div class="tags"><span>ISO 45001 (seguridad y salud)</span><span>Sistemas integrados de gestión (SIG)</span><span>Planes de cierre y relaves</span><span>Manejo de materiales peligrosos</span></div></div><div class="cert"><h3>Consultoría y estudios de impacto</h3><p class="para">Si quieres elaborar o evaluar estudios ambientales.</p><div class="tags"><span>Instrumentos de gestión ambiental y SEIA</span><span>Línea base y monitoreo ambiental</span><span>ArcGIS o QGIS</span><span>Participación ciudadana</span></div></div><div class="cert"><h3>Cambio climático y sostenibilidad</h3><p class="para">Si te interesan las empresas, la banca o las ONG con metas de sostenibilidad.</p><div class="tags"><span>Huella de carbono (ISO 14064, GHG Protocol)</span><span>Reportes de sostenibilidad (GRI)</span><span>Economía circular</span><span>Inglés intermedio o avanzado</span></div></div><div class="cert"><h3>Investigación y datos</h3><p class="para">Si quieres investigar, trabajar en un laboratorio o seguir un posgrado.</p><div class="tags"><span>Estadística con R o Python</span><span>Teledetección (Google Earth Engine)</span><span>Redacción científica</span><span>Excel y Power BI</span></div></div></div>
 </div></section>
 
 <section class="bloque" id="revisa"><div class="wrap">
@@ -114,6 +114,6 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="confeti" aria-hidden="true"></canvas>
-<script src="assets/app.js?v=202612281656"></script>
+<script src="assets/app.js?v=202612281702"></script>
 </body>
 </html>
