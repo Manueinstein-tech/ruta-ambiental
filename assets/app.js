@@ -223,6 +223,8 @@ const VISTAS=[["mapa","Mapa",'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15
 const SECC={mapa:"explora",misiones:"explora",libreta:"progreso",oportunidades:"oportunidades",porque:"porque"};
 function ir(v){const id=SECC[v]||v,el=document.getElementById(id);if(!el){if(id==="progreso"||id==="explora")location.href="ruta.html#"+id;return;}if(id==="progreso")el.open=true;el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
 $("ptsBtn").onclick=()=>ir("libreta");
+document.getElementById("masBtn")?.addEventListener("click",e=>{const li=e.currentTarget.parentElement,o=!li.classList.contains("abierto");li.classList.toggle("abierto",o);e.currentTarget.setAttribute("aria-expanded",o);});
+document.addEventListener("click",e=>{if(!e.target.closest(".mas"))document.querySelectorAll(".mas.abierto").forEach(x=>{x.classList.remove("abierto");x.querySelector("button").setAttribute("aria-expanded","false");});});
 document.querySelectorAll(".menu a").forEach(a=>{if(a.getAttribute("href")===(location.pathname.split("/").pop()||"index.html"))a.setAttribute("aria-current","page");});
 $("hamb").onclick=()=>{const m=$("menu"),o=!m.classList.contains("abierto");m.classList.toggle("abierto",o);$("hamb").setAttribute("aria-expanded",o);};
 $("menu").addEventListener("click",e=>{if(e.target.closest("a")){$("menu").classList.remove("abierto");$("hamb").setAttribute("aria-expanded","false");}});

@@ -412,7 +412,14 @@ h1,h2,h3{font-family:Archivo,system-ui,sans-serif}
 .logo-img{height:44px;width:auto;display:block}
 .menu{gap:6px}.menu a{font-size:15.5px;padding:10px 12px}
 .solo-movil{display:none}
-@media(max-width:1140px){.menu{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:8px 18px 14px;box-shadow:0 12px 24px #6400c314}.menu.abierto{display:flex}.hamb{display:block}.nav .btn.cta-nav{display:none}.solo-movil{display:list-item}.topline nav{display:none}}
+.mas{position:relative}
+.mas>button{border:0;background:none;padding:10px 12px;border-radius:8px;font:700 15.5px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.mas>button::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg)}
+.mas>button:hover,.mas.abierto>button{color:var(--ink);background:var(--surface)}
+.submenu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:250px;list-style:none;margin:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 32px #6400c31f;z-index:40}
+.mas.abierto .submenu,.mas:focus-within .submenu{display:block}
+.submenu a{display:block;padding:10px 12px}
+@media(max-width:1140px){.solo-pc{display:none!important}.menu{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:8px 18px 14px;box-shadow:0 12px 24px #6400c314}.menu.abierto{display:flex}.hamb{display:block}.nav .btn.cta-nav{display:none}.solo-movil{display:list-item}.topline nav{display:none}}
 @media(min-width:1141px){.menu{display:flex;flex-direction:row;position:static;box-shadow:none;padding:0;margin-left:auto;background:none;border:0}.hamb{display:none}.nav .btn.cta-nav{display:inline-flex;margin-left:0}}
 @media(max-width:520px){.topline span{font-size:12.5px}}
 @media(max-width:600px){.hechos b{font-size:20px}.hechos .caja>div{padding:16px}}
