@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c4a">
 <title>Ruta Ambiental</title>
-<meta name="claude:search" content="App web gamificada para conocer en qué trabaja un ingeniero ambiental. Se recorre un valle andino ilustrado con siete estaciones sobre un río, cada una con su ficha, el testimonio de un egresado y una misión de preguntas; se ganan puntos, niveles, sellos e insignias y hay un tablero de oportunidades. Se ve como una app de iPhone con pestañas abajo, hojas deslizantes y animaciones.">
+<meta name="claude:search" content="App web informativa y gamificada sobre la carrera de Ingeniería Ambiental de la Universidad Continental en Huancayo: qué se estudia, en qué se trabaja y casos de éxito de egresados. Se recorre un valle andino ilustrado con siete estaciones sobre un río, cada una con su ficha, el testimonio de un egresado y una misión de preguntas; se ganan puntos, niveles, sellos e insignias y hay un tablero de oportunidades. Se ve como una app de iPhone con pestañas abajo, hojas deslizantes y animaciones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -96,6 +96,36 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 .st text.n{stroke:none;fill:#fff;font-size:17px}
 .st.done text.n{fill:#1a1405}
 .hint{position:absolute;right:18px;bottom:18px;z-index:3;padding:10px 16px;border-radius:999px;background:#ffffffd9;color:#10201f;font-size:15px;font-weight:700;backdrop-filter:blur(10px)}
+.kicker{font-weight:700;font-size:15px;margin:0 0 10px!important;color:#0f4c4a!important}
+:root[data-theme=dark] .kicker{color:#bff0e9!important}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#bff0e9!important}}
+.info{padding:36px 0 10px}
+.info h2,.casos h2{font-size:clamp(30px,4.5vw,46px)}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:18px 0 26px}
+.dato{padding:18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.dato b{display:block;font:900 30px/1.05 Archivo,sans-serif;font-stretch:70%;color:var(--river)}
+:root[data-theme=dark] .dato b{color:#7fd0c8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dato b{color:#7fd0c8}}
+.dato span{color:var(--soft);font-size:15px}
+.etapas{display:grid;gap:10px}
+.etapa{border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.etapa button{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;background:none;text-align:left;min-height:64px}
+.etapa .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--river);color:#fff;font:900 16px Archivo,sans-serif}
+.etapa .tt{flex:1}.etapa .tt b{display:block;font:800 20px Archivo,sans-serif;font-stretch:80%}.etapa .tt span{color:var(--soft);font-size:14px}
+.etapa .chev{transition:transform .35s var(--ease);font-size:22px;color:var(--soft)}
+.etapa.open .chev{transform:rotate(90deg)}
+.etapa .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.etapa.open .det{grid-template-rows:1fr}
+.etapa .det>div{overflow:hidden;padding:0 18px 0 72px}
+.etapa.open .det>div{padding-bottom:16px}
+.casos{padding:30px 0 40px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.caso{display:grid;gap:10px;align-content:start;text-align:left;padding:20px;border-radius:24px;background:var(--card);border:1px solid var(--line);transition:transform .35s var(--ease),box-shadow .35s}
+.caso:hover{transform:translateY(-3px);box-shadow:0 16px 34px #0f4c4a22}
+.caso .top{display:flex;gap:14px;align-items:center}
+.caso .ini{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 22px Archivo,sans-serif}
+.caso h3{font-size:22px;margin:0}.caso .rol{color:var(--soft);font-size:14px}
+.caso .logro{font:800 20px/1.15 Archivo,sans-serif;font-stretch:80%}
+.caso .src{font-size:13px;color:var(--soft)}
+.caso.invita{border-style:dashed;background:transparent}
 @media(max-width:640px){.st text.lab{display:none}.hint{left:18px;right:auto}}
 .strip{padding:22px 0 8px}
 .strip h2{font-size:28px;margin:0 0 12px}
@@ -113,9 +143,10 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 <section class="view" id="v-mapa" data-view="mapa">
   <div class="hero">
     <div class="wrap hero-txt">
-      <h1>Descubre a qué te dedicarás al egresar</h1>
-      <p>Siete estaciones a lo largo del río. En cada una hay un campo laboral, una persona que trabaja ahí y una misión para ti.</p>
-      <button class="btn gold" type="button" id="empezar">Empezar la ruta</button>
+      <p class="kicker">Carrera de Ingeniería Ambiental, Universidad Continental (Huancayo)</p>
+      <h1>Descubre a qué te dedicarás como ingeniero ambiental</h1>
+      <p>Siete estaciones a lo largo del río Mantaro. En cada una conoces un campo laboral, dónde se trabaja y una misión con casos reales. Entra y explora: no necesitas registrarte.</p>
+      <div class="cta" style="margin:0"><button class="btn gold" type="button" id="empezar">Empezar la ruta</button><a class="btn ghost" href="#carrera" id="verCarrera" style="text-decoration:none;display:inline-flex;align-items:center">Conocer la carrera</a></div>
     </div>
     <svg class="valle" id="valle" viewBox="0 0 1200 640" role="group" aria-label="Valle con siete estaciones sobre el río">
       <defs>
@@ -148,6 +179,24 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
   </div>
   <div class="strip"><div class="wrap sec-h" style="margin:0"><h2>Las siete estaciones</h2><div class="railnav"><button type="button" id="railPrev" aria-label="Anterior">‹</button><button type="button" id="railNext" aria-label="Siguiente">›</button></div></div>
     <div class="rail" id="rail" tabindex="0" aria-label="Estaciones"></div></div>
+  <div class="wrap info" id="carrera">
+    <h2>¿Qué hace un ingeniero ambiental?</h2>
+    <p>Previene, controla y corrige la contaminación del agua, el aire y el suelo, y ayuda a que empresas, ciudades y comunidades usen sus recursos sin dañar el entorno. Trabaja tanto en campo (ríos, minas, plantas, chacras) como en laboratorio y oficina.</p>
+    <div class="datos">
+      <div class="dato"><b>5 años</b><span>10 ciclos de formación</span></div>
+      <div class="dato"><b>Bachiller</b><span>en Ingeniería Ambiental</span></div>
+      <div class="dato"><b>Título</b><span>de Ingeniero Ambiental</span></div>
+      <div class="dato"><b>7 campos</b><span>laborales para elegir (están en el mapa)</span></div>
+    </div>
+    <h3 style="font-size:26px">Qué aprendes en cada etapa</h3>
+    <div class="etapas" id="etapas"></div>
+    <p class="note">Recorrido referencial. Los cursos exactos de cada ciclo están en la malla curricular oficial de la carrera.</p>
+  </div>
+  <div class="wrap casos" id="casos">
+    <h2>Casos de éxito</h2>
+    <p style="color:var(--soft);margin:0">Egresados de Ingeniería Ambiental de la Universidad Continental, con su logro y la fuente pública que lo respalda.</p>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
 </section>
 
 <style>
@@ -217,7 +266,7 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 </style>
 <section class="view" id="v-libreta" data-view="libreta">
   <div class="wrap sec">
-    <div class="sec-h"><div><h1>Mi libreta de campo</h1><p id="perfilTxt"></p></div><button class="btn ghost" type="button" id="cambiarPerfil">Cambiar perfil</button></div>
+    <div class="sec-h"><div><h1>Mi libreta de campo</h1><p id="perfilTxt"></p></div><button class="btn ghost" type="button" id="cambiarPerfil">Elegir perfil (opcional)</button></div>
     <div class="lib">
       <div class="panel">
         <div class="big-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="bigArc" cx="100" cy="100" r="86" fill="none" stroke="#e7aa22" stroke-width="14" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="540.4" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset 1s var(--ease)"/></svg><div><b id="bigPts">0</b><span>puntos</span></div></div>
@@ -261,7 +310,7 @@ footer{padding:26px 0 30px;font-size:15px;color:var(--soft)}
     </div>
   </div>
   <footer><div class="wrap">
-    <p>Prototipo de propuesta académica para una escuela de Ingeniería Ambiental en Huancayo. No es un sitio oficial de ninguna universidad. Los testimonios se publican solo con el consentimiento de cada persona, conforme a la Ley N.º 29733.</p>
+    <p>Prototipo de propuesta académica para la Escuela Académico Profesional de Ingeniería Ambiental de la Universidad Continental (Huancayo). No es un sitio oficial de la universidad. Los casos de éxito provienen de fuentes públicas citadas en cada tarjeta. Los testimonios se publican solo con el consentimiento de cada persona, conforme a la Ley N.º 29733.</p>
     <p>Las fotografías de cada campo son imágenes ilustrativas generadas con inteligencia artificial; no muestran a egresados reales.</p>
     <p>¿Eres egresado y quieres contar tu experiencia? Escribe a la coordinación de tu escuela para grabar tu testimonio.</p>
   </div></footer>
@@ -450,6 +499,21 @@ const INSIGNIAS=[
 
 document.addEventListener("error",e=>{if(e.target.classList?.contains("foto"))e.target.remove();},true);
 document.addEventListener("load",e=>{if(e.target.classList?.contains("foto"))e.target.classList.add("ok");},true);
+
+const ETAPAS_C=[
+ ["Bases de la ingeniería","1.º y 2.º ciclo","Matemática, física, química y biología. En Introducción a la Ingeniería Ambiental conoces los problemas ambientales y el rol del ingeniero."],
+ ["Ciencias del ambiente","3.º a 5.º ciclo","Ecología, química ambiental, hidrología, microbiología y estadística: entiendes cómo funciona el ambiente y cómo medirlo."],
+ ["Especialidad","6.º a 8.º ciclo","Tratamiento de aguas, gestión de residuos, evaluación de impacto ambiental, sistemas de información geográfica y legislación ambiental."],
+ ["Práctica e investigación","9.º y 10.º ciclo","Prácticas preprofesionales, programas de extensión (PEU), proyectos y tu tesis o trabajo de investigación para obtener el bachiller y el título."]
+];
+const CASOS=[
+ {n:"Michelle Mollehuara", rol:"Licenciada en Ingeniería Ambiental, Universidad Continental", logro:"Beca completa Erasmus+ de la Comisión Europea para estudiar una maestría en ciencias del suelo (Soil Science) en Europa", c:"#1d8a82",
+  fuente:"Gestión, 26 de diciembre de 2023", url:"https://gestion.pe/publirreportaje/universidad-continental-celebra-importantes-reconocimientos-a-sus-estudiantes-noticia/",
+  campo:"inv", leccion:"La investigación y un buen rendimiento abren puertas a becas de posgrado en el extranjero."},
+ {n:"Maricielo Milagros Rojas Piñas", rol:"Ingeniera Ambiental titulada, Universidad Continental", logro:"Se tituló en 2024 con un trabajo de suficiencia profesional sobre su experiencia como analista de medio ambiente", c:"#3c5a8a",
+  fuente:"Repositorio Institucional Continental, 2024", url:"https://repositorio.continental.edu.pe/bitstream/20.500.12394/16242/3/IV_FIN_107_TSP_Rojas_Pi%c3%b1as_2024.pdf",
+  campo:"muni", leccion:"La experiencia laboral como analista ambiental también es un camino para obtener el título profesional."}
+];
 const KEY="ruta-ambiental-v1",$=i=>document.getElementById(i),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let S={perfil:"",ciclo:"",vis:[],mis:{},ops:[],pts:0};
@@ -516,6 +580,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)
 addEventListener("hashchange",()=>ir(location.hash.slice(1),false));
 addEventListener("scroll",()=>$("topbar").classList.toggle("scrolled",scrollY>8),{passive:true});
 $("ptsBtn").onclick=()=>ir("libreta");
+$("verCarrera").onclick=e=>{e.preventDefault();$("carrera").scrollIntoView({behavior:reduce?"auto":"smooth"});};
 
 /* ---------- hoja inferior ---------- */
 let ultimoFoco=null;
@@ -622,7 +687,7 @@ function renderLibreta(){
   $("sellosTxt").textContent=`${S.vis.length} de 7 estaciones visitadas`;
   $("sellos").innerHTML=CAMPOS.map(c=>`<div class="sello${S.vis.includes(c.id)?" on":""}">${esc(c.corto)}</div>`).join("");
   $("badges").innerHTML=INSIGNIAS.map(b=>{const on=b.ok(S);return `<div class="badge${on?"":" off"}">${medalla(b.c,on)}<div><b>${esc(b.n)}</b><span>${esc(b.d)}</span></div></div>`;}).join("");
-  $("perfilTxt").textContent=S.perfil==="escolar"?"Perfil: escolar":S.perfil==="estudiante"?`Perfil: estudiante${S.ciclo?" de "+S.ciclo+".º ciclo":""}`:"Elige tu perfil para personalizar tus oportunidades.";
+  $("perfilTxt").textContent=S.perfil==="escolar"?"Perfil: escolar":S.perfil==="estudiante"?`Perfil: estudiante${S.ciclo?" de "+S.ciclo+".º ciclo":""}`:"Perfil opcional: elígelo si quieres que las oportunidades se filtren por tu etapa.";
 }
 
 /* ---------- puntos, avisos, confeti ---------- */
@@ -663,9 +728,20 @@ $("sheet").addEventListener("click",e=>{
 $("cambiarPerfil").onclick=bienvenida;
 $("reiniciar").onclick=()=>{S={perfil:"",ciclo:"",vis:[],mis:{},ops:[],pts:0};save();renderAll();renderOps();bienvenida();};
 
+
+function renderInfo(){
+  $("etapas").innerHTML=ETAPAS_C.map((e,k)=>`<div class="etapa${k===0?" open":""}"><button type="button" aria-expanded="${k===0}"><span class="num">${k+1}</span><span class="tt"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></span><span class="chev" aria-hidden="true">›</span></button><div class="det"><div><p style="margin:0">${esc(e[2])}</p></div></div></div>`).join("");
+  $("cgrid").innerHTML=CASOS.map((c,k)=>`<button class="caso" type="button" data-caso="${k}"><span class="top"><span class="ini" style="background:${c.c}">${esc(c.n.split(" ").map(w=>w[0]).slice(0,2).join(""))}</span><span><h3>${esc(c.n)}</h3><span class="rol">${esc(c.rol)}</span></span></span><span class="logro">${esc(c.logro)}</span><span class="src">Fuente: ${esc(c.fuente)}</span></button>`).join("")
+   +`<div class="caso invita"><span class="top"><span class="ini" style="background:var(--line);color:var(--ink)">+</span><span><h3>Tu historia puede estar aquí</h3><span class="rol">Egresado de Ingeniería Ambiental</span></span></span><span style="color:var(--soft)">Si egresaste y trabajas en alguno de los siete campos, escribe a la coordinación de la carrera para grabar tu testimonio y aparecer en la ruta.</span></div>`;
+}
+$("etapas")?.addEventListener("click",e=>{const b=e.target.closest(".etapa button");if(!b)return;const et=b.parentElement,o=!et.classList.contains("open");et.classList.toggle("open",o);b.setAttribute("aria-expanded",o);});
+document.addEventListener("click",e=>{const c=e.target.closest("[data-caso]");if(!c)return;const k=CASOS[+c.dataset.caso],camp=CAMPOS.find(x=>x.id===k.campo);
+  abrirHoja(`<div style="position:relative">${escena(camp,170)}<button class="x" type="button" data-close aria-label="Cerrar">×</button></div><div class="sbody"><p style="margin:0;color:var(--soft);font-weight:700">Caso de éxito</p><h2 id="sheetTitle">${esc(k.n)}</h2><p style="margin:0 0 10px;color:var(--soft)">${esc(k.rol)}</p>
+   <div class="facts"><div><b>Logro</b>${esc(k.logro)}</div><div><b>Qué nos enseña</b>${esc(k.leccion)}</div><div><b>Fuente</b><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.fuente)}</a></div></div>
+   <div class="cta"><button class="btn gold" type="button" data-ficha="${camp.id}">Ver el campo: ${esc(camp.corto)}</button><button class="btn ghost" type="button" data-close>Cerrar</button></div></div>`);});
 function renderAll(){renderHud();renderMapa();renderMisiones();renderLibreta();}
 if(S.perfil==="estudiante"&&S.ciclo){const n=+S.ciclo;filtro=n<=4?"inicial":n<=7?"media":"final";}else if(S.perfil==="escolar")filtro="escolar";
-const arrancar=d=>{if(d?.S)S=Object.assign(S,d.S);renderAll();renderOps();ir(location.hash.slice(1)||"mapa",false);if(!S.perfil)setTimeout(bienvenida,500);};
+const arrancar=d=>{if(d?.S)S=Object.assign(S,d.S);renderAll();renderOps();renderInfo();const h=location.hash.slice(1);ir(h==='carrera'||h==='casos'?'mapa':(h||'mapa'),false);if(h==='carrera'||h==='casos')setTimeout(()=>$(h)?.scrollIntoView(),300);};
 hot?.ready?hot.ready(arrancar):arrancar(hot?.data??{});
 }
 </script>
