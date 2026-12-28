@@ -401,8 +401,20 @@ h1,h2,h3{font-family:Archivo,system-ui,sans-serif}
 .mejora td:first-child{font-weight:700}
 .aviso{padding:16px 18px;border-radius:12px;background:var(--uc-claro);border-left:4px solid var(--uc);font-size:15px;color:var(--ink)}
 .pie{background:#1d0a33}
+/* cabecera en dos niveles */
+.topline{background:#fff;border-bottom:1px solid var(--line);font-size:13.5px}
+.topline .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px}
+.topline span{color:var(--soft)}
+.topline nav{display:flex;gap:22px}.topline a{text-decoration:none;color:var(--ink)}.topline a:hover{color:var(--uc)}
+.nav .wrap{height:76px;gap:28px}
+.marca{gap:12px}.marca .nom b{font-size:21px;letter-spacing:-.01em;white-space:nowrap}.marca .nom small{display:block!important;font-size:13px}
+.marca .mk{width:44px;height:44px}
+.logo-img{height:44px;width:auto;display:block}
+.menu{gap:6px}.menu a{font-size:15.5px;padding:10px 12px}
+.solo-movil{display:none}
+@media(max-width:1140px){.menu{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:8px 18px 14px;box-shadow:0 12px 24px #6400c314}.menu.abierto{display:flex}.hamb{display:block}.nav .btn.cta-nav{display:none}.solo-movil{display:list-item}.topline nav{display:none}}
+@media(min-width:1141px){.menu{display:flex;flex-direction:row;position:static;box-shadow:none;padding:0;margin-left:auto;background:none;border:0}.hamb{display:none}.nav .btn.cta-nav{display:inline-flex;margin-left:0}}
+@media(max-width:520px){.topline span{font-size:12.5px}}
 @media(max-width:600px){.hechos b{font-size:20px}.hechos .caja>div{padding:16px}}
-@media(max-width:1500px){.marca small{display:none}}
-@media(max-width:1240px){.menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--line);padding:8px 18px 14px;box-shadow:0 12px 24px #6400c314}.menu.abierto{display:flex}.hamb{display:block}.nav .btn.cta-nav{display:none}}
-@media(min-width:1241px){.menu{display:flex;position:static;box-shadow:none;padding:0}.hamb{display:none}.nav .btn.cta-nav{display:inline-flex}}
+
 .pie .marca .mk{background:#fff}
