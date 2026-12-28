@@ -20,6 +20,10 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 :focus-visible{outline:3px solid var(--ichu);outline-offset:3px;border-radius:8px}
 .btn{min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:var(--river);color:#fff;font-weight:700;transition:transform .25s var(--ease),filter .2s}
 .btn:active{transform:scale(.95)}.btn.gold{background:var(--ichu);color:#1a1405}.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.artbox{position:relative;display:block;width:100%;overflow:hidden;background:#0f4c4a}
+.artbox .art{position:absolute;inset:0;width:100%;height:100%}
+.artbox .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform 1.2s var(--ease)}
+.artbox .foto.ok{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
 </style>
 </head>
@@ -443,6 +447,8 @@ const INSIGNIAS=[
 ];
 /* ===================== fin del contenido ===================== */
 
+document.addEventListener("error",e=>{if(e.target.classList?.contains("foto"))e.target.remove();},true);
+document.addEventListener("load",e=>{if(e.target.classList?.contains("foto"))e.target.classList.add("ok");},true);
 const KEY="ruta-ambiental-v1",$=i=>document.getElementById(i),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let S={perfil:"",ciclo:"",vis:[],mis:{},ops:[],pts:0};
@@ -463,6 +469,9 @@ const ICON={
  emp:`<g transform="skewX(-18)"><rect x="250" y="110" width="120" height="70" rx="6" fill="#26437a"/><path d="M290 110v70M330 110v70M250 133h120M250 156h120" stroke="#7fa6e8" stroke-width="4"/></g><path d="M262 180v24M330 180v24" stroke="#2d2a24" stroke-width="7"/><circle cx="352" cy="70" r="22" fill="#ffd98a"/><path d="M226 206c0-28 18-40 18-40s18 12 18 40" fill="#5b7f2a"/><path d="M244 206v-34" stroke="#3e5a1b" stroke-width="5"/>`
 };
 function escena(c,h=230){
+  return `<span class="artbox" style="aspect-ratio:400/${h}">${dibujo(c,h)}<img class="foto" src="img/${c.foto||c.id}.jpg" alt="" loading="lazy" decoding="async"></span>`;
+}
+function dibujo(c,h){
   return `<svg class="art" viewBox="0 0 400 ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
    <rect width="400" height="${h}" fill="${c.color}"/>
    <circle cx="70" cy="56" r="26" fill="#ffffff" opacity=".14"/>
@@ -640,7 +649,7 @@ function animarCifras(){
 
 /* ---------- bienvenida ---------- */
 function bienvenida(){
-  abrirHoja(`<div style="position:relative">${escena(CAMPOS[1],180)}<span class="grab"></span></div><div class="sbody">
+  abrirHoja(`<div style="position:relative">${escena(Object.assign({},CAMPOS[1],{foto:"bienvenida"}),180)}<span class="grab"></span></div><div class="sbody">
    <h2 id="sheetTitle">Bienvenido a la ruta</h2><p>Cuéntanos quién eres para mostrarte las oportunidades que te corresponden.</p>
    <div class="who"><button type="button" data-perfil="escolar"><b>Soy escolar</b><span style="color:var(--soft)">Quiero saber qué hace un ingeniero ambiental antes de elegir carrera.</span></button>
    <button type="button" data-perfil="estudiante"><b>Soy estudiante</b><span style="color:var(--soft)">Ya estudio Ingeniería Ambiental y quiero ver mi camino al egresar.</span></button></div>
