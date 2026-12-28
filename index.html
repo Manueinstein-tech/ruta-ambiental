@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta Ambiental</title>
+<meta name="claude:search" content="Web gamificada para conocer en qué trabaja un ingeniero ambiental. El visitante recorre un mapa con siete campos laborales, lee cada ficha, resuelve misiones con casos reales, gana puntos e insignias y consulta un tablero de oportunidades. Parece un mapa de ruta de un valle andino con estaciones sobre un río.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1716);--ink:light-dark(#10201f,#e6efed);--soft:light-dark(#4b5c5a,#a9bab7);--line:light-dark(#d5dfdd,#25403d);--panel:light-dark(#f1f6f5,#132321);--river:#0f4c4a;--river2:#16706b;--ichu:#e0a526;--quinua:#b02e6b;--on:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-stretch:80%;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:24px}
+a{color:inherit}p{max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ichu);outline-offset:3px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700}
+.btn.fill{background:var(--ichu);border-color:var(--ichu);color:#10201f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--river);color:var(--on)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+.brand{font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;font-size:26px;letter-spacing:.01em;text-decoration:none}
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.hud b{font-size:20px}
+.meter{width:120px;height:8px;border-radius:4px;background:#ffffff33;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ichu);width:0}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav.scroll a{flex:none;padding:6px 12px;border-radius:999px;background:#ffffff1a;text-decoration:none;font-size:15px}
+</style>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#inicio">Ruta Ambiental</a>
+    <div class="hud" aria-live="polite">
+      <span>Nivel <b id="nivel">Explorador</b></span>
+      <span><b id="puntos">0</b> puntos</span>
+      <span class="meter" aria-hidden="true"><i id="barra"></i></span>
+      <span id="perfilTxt"></span>
+    </div>
+  </div>
+  <div class="wrap"><nav class="scroll" aria-label="Secciones">
+    <a href="#inicio">Mapa</a><a href="#ficha">Ficha del campo</a><a href="#oportunidades">Oportunidades</a><a href="#libreta">Mi libreta</a><a href="#porque">Por qué existe</a>
+  </nav></div>
+</header>
+
+<style>
+#inicio{background:var(--river);color:var(--on);padding:28px 0 40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+.hero p{color:#d7ebe8;margin:0}
+.mapbox{position:relative;border-radius:14px;background:#0b3d3b;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.st{cursor:pointer}
+.st circle.ring{fill:none;stroke:var(--ichu);stroke-width:3}
+.st circle.dot{fill:var(--river);stroke:#fff;stroke-width:3;transition:r .2s}
+.st.done circle.dot{fill:var(--ichu)}
+.st:hover circle.dot,.st:focus circle.dot{r:20}
+.st text{fill:#fff;font:700 19px Archivo,sans-serif;font-stretch:80%}
+.st text.n{fill:#10201f;font-size:16px}
+.st:focus{outline:none}.st:focus circle.ring{stroke:#fff;stroke-width:5}
+.stlist{display:none;gap:8px;flex-wrap:wrap}
+.stlist button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:#fff}
+.stlist button.done{background:var(--ichu);border-color:var(--ichu);color:#10201f}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.start select{min-height:44px;font-size:16px;border-radius:10px;padding:6px 10px;border:2px solid #ffffff66;background:#0b3d3b;color:#fff}
+@media(max-width:640px){.st text.lab{display:none}.stlist{display:flex}}
+</style>
+<section id="inicio">
+  <div class="wrap hero">
+    <div>
+      <h1>Recorre los siete campos donde trabaja un ingeniero ambiental</h1>
+      <p>Toca una estación del río para abrir su ficha, conocer a quien trabaja ahí y resolver su misión. Cada paso suma puntos a tu libreta.</p>
+    </div>
+    <div class="start" id="start">
+      <span>¿Quién eres?</span>
+      <button class="btn" data-perfil="escolar" type="button">Soy escolar</button>
+      <button class="btn" data-perfil="estudiante" type="button">Soy estudiante</button>
+      <label for="ciclo" class="sr">Ciclo</label>
+      <select id="ciclo" hidden>
+        <option value="">Elige tu ciclo</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+    <div class="mapbox">
+      <svg id="mapa" viewBox="0 0 1000 430" role="group" aria-label="Mapa de la ruta con siete estaciones">
+        <g fill="none" stroke="#1f6662" stroke-width="1.5" opacity=".7">
+          <path d="M-20 70 C 180 20, 320 120, 520 60 S 860 10, 1020 70"/>
+          <path d="M-20 110 C 170 60, 330 160, 530 100 S 860 50, 1020 110"/>
+          <path d="M-20 360 C 200 320, 360 410, 560 350 S 860 300, 1020 370"/>
+          <path d="M-20 400 C 210 360, 370 450, 570 390 S 870 340, 1020 410"/>
+          <path d="M640 160 c 60 -30 150 -20 180 30 s -40 90 -120 80 s -110 -80 -60 -110z"/>
+          <path d="M120 250 c 40 -25 110 -15 120 20 s -50 55 -95 45 s -60 -45 -25 -65z"/>
+        </g>
+        <path d="M-10 120 C 90 140, 120 230, 230 230 S 360 140, 470 190 S 560 330, 680 300 S 830 170, 1010 250" fill="none" stroke="#3fa7a0" stroke-width="22" stroke-linecap="round" opacity=".55"/>
+        <path d="M-10 120 C 90 140, 120 230, 230 230 S 360 140, 470 190 S 560 330, 680 300 S 830 170, 1010 250" fill="none" stroke="#7fd0c8" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+        <g id="estaciones"></g>
+      </svg>
+    </div>
+    <div class="stlist" id="stlist" aria-label="Estaciones"></div>
+  </div>
+</section>
+
+<style>
+#ficha{padding:48px 0;border-bottom:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;gap:14px;margin:18px 0}
+.facts div{border-left:4px solid var(--ichu);padding-left:14px}
+.facts b{display:block;font-family:Archivo,sans-serif;font-stretch:85%;font-size:18px}
+.persona{background:var(--panel);border-radius:14px;padding:22px}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--river);color:#fff;font:800 24px Archivo,sans-serif}
+.persona ul{padding-left:20px;margin:8px 0 0}
+.empty{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.chips li{padding:4px 10px;border-radius:999px;background:var(--panel);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<section id="ficha">
+  <div class="wrap" id="fichaBody">
+    <h2>Elige una estación en el mapa</h2>
+    <p class="empty">Aquí aparecerá la ficha del campo laboral: qué se hace, dónde se trabaja, qué cursos de la carrera usas y quién te lo cuenta.</p>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0f4c4acc}
+.dlg{padding:24px}
+.dlg .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.close{min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;color:inherit;font-size:22px;line-height:1}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opts button{text-align:left;min-height:48px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:inherit}
+.opts button[aria-pressed=true].ok{border-color:#1d8f5a;background:light-dark(#e3f5ec,#123526)}
+.opts button[aria-pressed=true].bad{border-color:var(--quinua);background:light-dark(#f8e6ef,#3a1527)}
+.opts button:disabled{cursor:default}
+.fb{padding:12px 16px;border-radius:12px;background:var(--panel);margin:0 0 14px}
+.paso{color:var(--soft);font-size:15px;margin:0}
+</style>
+<dialog id="mision" aria-labelledby="misionTit">
+  <div class="dlg">
+    <div class="top"><p class="paso" id="misionPaso"></p><button class="close" type="button" id="cerrar" aria-label="Cerrar misión">×</button></div>
+    <h3 id="misionTit"></h3>
+    <p id="misionQ"></p>
+    <div class="opts" id="misionOpts"></div>
+    <p class="fb" id="misionFb" hidden></p>
+    <button class="btn fill" type="button" id="misionSig" hidden>Siguiente</button>
+  </div>
+</dialog>
+
+<style>
+#oportunidades{padding:48px 0;background:var(--panel)}
+.op{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.op h3{font-size:20px;margin:0}
+.op .who{color:var(--soft);font-size:15px}
+.op a{min-height:44px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:var(--river);color:#fff;text-decoration:none;font-weight:700;white-space:nowrap}
+@media(max-width:700px){.op{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section id="oportunidades">
+  <div class="wrap">
+    <h2>Oportunidades para practicar antes de egresar</h2>
+    <p>Programas de extensión universitaria (PEU), prácticas y fondos que puedes buscar según tu ciclo. Abrir tres portales te da una insignia.</p>
+    <div id="ops"></div>
+    <p class="note">Las fechas y requisitos los publica cada entidad en su portal oficial: revisa siempre la convocatoria vigente.</p>
+  </div>
+</section>
+
+<style>
+#libreta{padding:48px 0}
+.sellos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:18px 0 30px}
+.sello{aspect-ratio:1;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;text-align:center;padding:14px;font:700 15px/1.15 Archivo,sans-serif;font-stretch:85%;color:var(--soft)}
+.sello.on{border:3px solid var(--quinua);color:var(--quinua);transform:rotate(-6deg)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.badge{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;border:2px solid var(--line)}
+.badge svg{flex:none}
+.badge.on{border-color:var(--ichu)}
+.badge p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+.niveles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px;padding:0;list-style:none}
+.niveles li{padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-size:15px}
+.niveles li.on{background:var(--river);border-color:var(--river);color:#fff}
+</style>
+<section id="libreta">
+  <div class="wrap">
+    <h2>Mi libreta de campo</h2>
+    <p id="libretaTxt">Cada estación visitada deja un sello. Las misiones resueltas suben tu nivel.</p>
+    <ul class="niveles" id="niveles"></ul>
+    <div class="sellos" id="sellos"></div>
+    <h3>Insignias</h3>
+    <div class="badges" id="badges"></div>
+    <p style="margin-top:24px"><button class="btn" type="button" id="reiniciar">Reiniciar mi progreso</button></p>
+  </div>
+</section>
+
+<style>
+#porque{background:var(--river);color:var(--on);padding:48px 0}
+#porque p{color:#d7ebe8}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin:24px 0}
+.cifras b{display:block;font:800 52px/1 Archivo,sans-serif;font-stretch:75%;color:var(--ichu)}
+.cifras span{display:block;max-width:30ch;margin-top:6px}
+footer{padding:28px 0;font-size:15px;color:var(--soft)}
+</style>
+<section id="porque">
+  <div class="wrap">
+    <h2>Por qué existe esta ruta</h2>
+    <p>Nace de una encuesta a 147 estudiantes de Ingeniería Ambiental en diciembre de 2026: lo que más esperaban al ingresar, y lo que menos encuentran, es saber dónde y cómo trabajar al egresar.</p>
+    <div class="cifras">
+      <div><b>4.30</b><span>de 5: el motivo principal para elegir la carrera fue que tiene futuro</span></div>
+      <div><b>−0.95</b><span>brecha entre lo esperado y lo cumplido en oportunidades profesionales, la mayor de todas</span></div>
+      <div><b>4.04 → 3.11</b><span>lo que esperaban saber sobre los PEU frente a lo que saben hoy</span></div>
+      <div><b>61 %</b><span>no eligió la carrera como primera opción</span></div>
+    </div>
+    <p style="font-size:14px">Resultados preliminares, escala de 1 a 5.</p>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <p>Prototipo de propuesta académica para una escuela de Ingeniería Ambiental en Huancayo. No es un sitio oficial de ninguna universidad. Los testimonios se publicarán solo con el consentimiento de cada persona, conforme a la Ley N.º 29733 de Protección de Datos Personales.</p>
+    <p>¿Eres egresado y quieres contar tu experiencia? Escribe a la coordinación de tu escuela para grabar tu testimonio.</p>
+  </div>
+</footer>
+
+<script>
+{
+/* ===== CONTENIDO: edita aquí campos, personas, misiones y oportunidades ===== */
+const CAMPOS = [
+ {id:"fisc", nombre:"Fiscalización ambiental", x:110, y:175,
+  hace:"Supervisa que empresas y proyectos cumplan sus compromisos ambientales y la normativa: visita instalaciones, toma muestras y revisa informes.",
+  donde:"OEFA y las áreas de fiscalización de gobiernos regionales y municipalidades.",
+  cursos:["Legislación ambiental","Monitoreo ambiental","Gestión ambiental"],
+  persona:null, preguntas:["Cómo es una supervisión de campo","Cómo entró al OEFA o a un PEU","Qué cursos usa cada semana"],
+  mision:[
+   {q:"En una supervisión ves que una planta descarga un efluente turbio al río. ¿Qué haces primero?",
+    o:["Registro la evidencia: fotos, coordenadas, muestras con cadena de custodia y un acta","Ordeno cerrar la planta en ese momento","Le pido al gerente que limpie el río","Lo publico en redes para alertar"],c:0,
+    e:"La fiscalización se basa en evidencia técnica bien documentada. Las medidas contra la empresa se dictan después, siguiendo el procedimiento."},
+   {q:"¿Con qué comparas el resultado del efluente que sale de la planta?",
+    o:["Con el color del agua del río","Con los límites máximos permisibles (LMP) de su sector","Con el promedio de otras empresas","Con la opinión de los vecinos"],c:1,
+    e:"Los LMP se aplican a lo que sale por la descarga. Los estándares de calidad ambiental (ECA) se aplican al río o cuerpo que la recibe."}]},
+ {id:"agua", nombre:"Agua y saneamiento", x:250, y:232,
+  hace:"Controla la calidad del agua potable, opera plantas de tratamiento de agua residual y planifica el uso del agua en la cuenca.",
+  donde:"Empresas prestadoras de saneamiento (como SEDAM Huancayo), Sunass, la Autoridad Nacional del Agua y plantas de tratamiento.",
+  cursos:["Tratamiento de aguas","Hidrología","Química ambiental"],
+  persona:null, preguntas:["Qué controla en una planta de tratamiento","Qué análisis hace a diario","Cómo consiguió su primera práctica"],
+  mision:[
+   {q:"Un análisis de agua potable detecta coliformes termotolerantes. ¿Qué indica?",
+    o:["Exceso de cloro","Agua dura","Posible contaminación fecal: hay que revisar la desinfección","Nada, es normal"],c:2,
+    e:"Los coliformes termotolerantes indican contaminación de origen fecal. El agua para consumo no debe tenerlos."},
+   {q:"¿Qué entidad regula y supervisa los servicios de agua potable y saneamiento en el Perú?",
+    o:["Sunass","SENAMHI","INGEMMET","OEFA"],c:0,
+    e:"Sunass es el regulador de los servicios de saneamiento que brindan las empresas prestadoras."}]},
+ {id:"mina", nombre:"Minería y energía", x:420, y:168,
+  hace:"Gestiona los impactos de operaciones mineras y energéticas: monitoreo de agua y aire, manejo de relaves y planes de cierre.",
+  donde:"Áreas de medio ambiente de empresas mineras y de energía, y sus contratistas.",
+  cursos:["Evaluación de impacto ambiental","Remediación de suelos","Seguridad y salud ocupacional"],
+  persona:null, preguntas:["Cómo es un día en una unidad minera","Qué monitorea y cada cuánto","Qué le pide la empresa a un practicante"],
+  mision:[
+   {q:"El drenaje ácido de mina se reconoce porque…",
+    o:["Tiene pH muy alto y nada de metales","Tiene pH bajo y metales disueltos","Es agua destilada","Solo arrastra arena"],c:1,
+    e:"Cuando los minerales con sulfuros se oxidan, el agua se vuelve ácida y disuelve metales."},
+   {q:"¿Qué es una buena práctica para manejar ese drenaje?",
+    o:["Diluirlo en el río","Dejarlo evaporar al aire libre","Captarlo y tratarlo, por ejemplo neutralizándolo, antes de descargar","Taparlo con tierra"],c:2,
+    e:"El drenaje se capta y se trata para que la descarga cumpla los límites permitidos."}]},
+ {id:"eia", nombre:"Consultoría y EIA", x:545, y:300, lx:510, ly:306, la:"end",
+  hace:"Elabora estudios de impacto ambiental e instrumentos de gestión para que un proyecto obtenga su certificación ambiental.",
+  donde:"Consultoras ambientales inscritas en el registro del SENACE, y entidades del Estado que evalúan estudios.",
+  cursos:["Evaluación de impacto ambiental","Ecología","Sistemas de información geográfica"],
+  persona:null, preguntas:["Cómo se arma una línea base","Qué software usa","Cuánto trabajo de campo y de oficina tiene"],
+  mision:[
+   {q:"¿Cuándo se elabora un estudio de impacto ambiental (EIA)?",
+    o:["Antes de ejecutar el proyecto, para obtener la certificación ambiental","Después de construir la obra","Solo si hay denuncias","Nunca es obligatorio"],c:0,
+    e:"El EIA se aprueba antes de ejecutar el proyecto: así se previenen impactos en lugar de remediarlos."},
+   {q:"La línea base de un EIA describe…",
+    o:["El presupuesto del proyecto","El estado del ambiente antes del proyecto: agua, aire, suelo, flora, fauna y población","El diseño de la planta","El plan de ventas"],c:1,
+    e:"La línea base es la foto del lugar antes del proyecto. Con ella se miden después los cambios."}]},
+ {id:"muni", nombre:"Gestión municipal y residuos", x:690, y:300,
+  hace:"Diseña planes de residuos sólidos, programas de segregación y reciclaje, áreas verdes y educación ambiental para la ciudad.",
+  donde:"Municipalidades distritales y provinciales, y gobiernos regionales.",
+  cursos:["Gestión de residuos sólidos","Educación ambiental","Gestión ambiental"],
+  persona:null, preguntas:["Qué problemas resuelve en la ciudad","Cómo trabaja con la población","Qué proyecto le gustó más"],
+  mision:[
+   {q:"En la jerarquía de manejo de residuos, ¿qué va primero?",
+    o:["Llevarlo al relleno sanitario","Quemarlo","Prevenir y reducir lo que se genera","Enterrarlo en un terreno"],c:2,
+    e:"Lo mejor es no generar el residuo. Luego vienen reusar, reciclar y valorizar; el relleno es el último paso."},
+   {q:"Un mercado genera mucho residuo orgánico. ¿Qué propones?",
+    o:["Separarlo en la fuente y compostarlo","Mezclarlo con todo lo demás","Quemarlo cada noche","Echarlo al río"],c:0,
+    e:"Separado en la fuente, lo orgánico se convierte en compost y deja de ocupar espacio en el relleno."}]},
+ {id:"inv", nombre:"Investigación y laboratorio", x:820, y:205,
+  hace:"Analiza muestras y estudia la contaminación con datos, estadística y teledetección. Publica artículos y participa en proyectos.",
+  donde:"Universidades, laboratorios acreditados ante INACAL e institutos de investigación como el IGP.",
+  cursos:["Estadística","Metodología de la investigación","Teledetección"],
+  persona:null, preguntas:["Cómo empezó a investigar","Qué semillero o proyecto lo ayudó","Cómo publicó su primer artículo"],
+  mision:[
+   {q:"Para estudiar la vegetación con imágenes satelitales, el índice NDVI usa las bandas…",
+    o:["Azul y verde","Roja e infrarrojo cercano","Térmica","Solo la pancromática"],c:1,
+    e:"La vegetación sana refleja mucho infrarrojo cercano y absorbe el rojo. El NDVI compara ambas bandas."},
+   {q:"Tienes 120 mediciones de oxígeno disuelto de dos zonas. Antes de elegir la prueba estadística, ¿qué revisas?",
+    o:["El color del gráfico","Nada: uso siempre la t de Student","La normalidad de los datos, por ejemplo con Kolmogorov-Smirnov","Borro los valores raros"],c:2,
+    e:"Según la normalidad eliges una prueba paramétrica o no paramétrica. Con más de 50 datos se suele usar Kolmogorov-Smirnov."}]},
+ {id:"emp", nombre:"Emprendimiento verde", x:945, y:238,
+  hace:"Crea negocios de economía circular, reciclaje, energía solar o consultoría propia, que resuelven un problema ambiental y generan ingresos.",
+  donde:"Empresa propia, startups, ONG y programas de incubación.",
+  cursos:["Formulación de proyectos","Economía ambiental","Innovación"],
+  persona:null, preguntas:["De dónde salió su idea","Cómo consiguió financiamiento","Qué le diría a quien quiere emprender"],
+  mision:[
+   {q:"¿Qué es la simbiosis industrial?",
+    o:["Fusionar dos empresas","Que el residuo de una empresa sea materia prima de otra","Compartir oficinas","Vender más barato"],c:1,
+    e:"En la simbiosis industrial, lo que una empresa desecha otra lo usa como insumo: menos residuo y menos costo."},
+   {q:"¿Qué programa público peruano financia proyectos de ciencia, tecnología e innovación?",
+    o:["Prociencia (CONCYTEC)","SUNAT","RENIEC","Indecopi"],c:0,
+    e:"Prociencia es el programa de CONCYTEC que lanza concursos para financiar investigación e innovación."}]}
+];
+/* Para agregar una persona real, cambia persona:null por:
+   persona:{nombre:"Nombre Apellido", cargo:"Especialista ambiental", lugar:"Institución", promocion:"2019", cita:"Frase corta en sus palabras", video:"https://enlace-al-video"}
+   Publícala solo con su consentimiento firmado. */
+
+const OPS = [
+ {t:"Programas de extensión universitaria del OEFA", d:"Formación en fiscalización ambiental para estudiantes de los últimos ciclos.", who:"Desde 7.º ciclo", url:"https://www.gob.pe/oefa"},
+ {t:"Programas de extensión y prácticas en Sunass", d:"Regulación y calidad de los servicios de agua y saneamiento.", who:"Desde 7.º ciclo", url:"https://www.gob.pe/sunass"},
+ {t:"Prácticas en la Autoridad Nacional del Agua", d:"Gestión de recursos hídricos y cuencas, como la del Mantaro.", who:"Desde 6.º ciclo", url:"https://www.gob.pe/ana"},
+ {t:"Convocatorias del Ministerio del Ambiente", d:"Prácticas, voluntariados y concursos ambientales.", who:"Todos los ciclos", url:"https://www.gob.pe/minam"},
+ {t:"Prácticas en el SENACE", d:"Evaluación de estudios de impacto ambiental de grandes proyectos.", who:"Desde 8.º ciclo", url:"https://www.gob.pe/senace"},
+ {t:"Concursos de Prociencia", d:"Fondos para tesis, investigación e innovación.", who:"Semilleros y tesistas", url:"https://prociencia.gob.pe"}
+];
+
+const NIVELES = [["Explorador",0],["Aprendiz",80],["Investigador",200],["Profesional",340]];
+const INSIGNIAS = [
+ {id:"primer", n:"Primer paso", d:"Visita tu primera estación.", ok:s=>s.vis.length>=1},
+ {id:"carto", n:"Cartógrafo", d:"Visita las siete estaciones.", ok:s=>s.vis.length>=7},
+ {id:"fisc", n:"Fiscalizador", d:"Resuelve sin errores la misión de fiscalización.", ok:s=>s.mis.fisc===2},
+ {id:"agua", n:"Guardián del agua", d:"Resuelve sin errores la misión de agua y saneamiento.", ok:s=>s.mis.agua===2},
+ {id:"analista", n:"Analista de campo", d:"Completa cinco misiones.", ok:s=>Object.keys(s.mis).length>=5},
+ {id:"cazador", n:"Cazador de oportunidades", d:"Abre tres portales de oportunidades.", ok:s=>s.ops.length>=3},
+ {id:"ruta", n:"Ruta completa", d:"Resuelve sin errores las siete misiones.", ok:s=>CAMPOS.every(c=>s.mis[c.id]===2)}
+];
+/* ===== fin del contenido ===== */
+
+const KEY="ruta-ambiental-v1";
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let S={perfil:"",ciclo:"",vis:[],mis:{},ops:[],pts:0};
+try{const g=JSON.parse(localStorage.getItem(KEY)||"null");if(g)S=Object.assign(S,g);}catch(e){}
+const hot=window.claude?.hot; if(hot?.data?.S) S=Object.assign(S,hot.data.S);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} hot?.snapshot?.(()=>({S}));}
+
+function nivel(){let n=NIVELES[0];for(const l of NIVELES)if(S.pts>=l[1])n=l;return n;}
+function renderHud(){
+  const n=nivel(),i=NIVELES.indexOf(n),sig=NIVELES[i+1];
+  $("nivel").textContent=n[0];$("puntos").textContent=S.pts;
+  $("barra").style.width=(sig?Math.round(100*(S.pts-n[1])/(sig[1]-n[1])):100)+"%";
+  $("perfilTxt").textContent=S.perfil==="escolar"?"Escolar":S.perfil==="estudiante"?("Estudiante"+(S.ciclo?", "+S.ciclo+".º ciclo":"")):"";
+  $("ciclo").hidden=S.perfil!=="estudiante";$("ciclo").value=S.ciclo||"";
+  document.querySelectorAll("[data-perfil]").forEach(b=>b.classList.toggle("fill",b.dataset.perfil===S.perfil));
+}
+function renderMapa(){
+  $("estaciones").innerHTML=CAMPOS.map((c,k)=>{
+    const done=S.vis.includes(c.id),up=c.y>230;
+    return `<g class="st${done?" done":""}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.nombre)}${done?", visitada":""}">
+      <circle class="ring" cx="${c.x}" cy="${c.y}" r="27"/><circle class="dot" cx="${c.x}" cy="${c.y}" r="16"/>
+      <text class="n" x="${c.x}" y="${c.y+6}" text-anchor="middle">${done?"✓":k+1}</text>
+      <text class="lab" x="${c.lx??(c.x<150?c.x-30:c.x>900?c.x+30:c.x)}" y="${c.ly??(up?c.y+56:c.y-40)}" text-anchor="${c.la??(c.x<150?"start":c.x>900?"end":"middle")}">${esc(c.nombre)}</text></g>`;}).join("");
+  $("stlist").innerHTML=CAMPOS.map((c,k)=>`<button type="button" data-id="${c.id}" class="${S.vis.includes(c.id)?"done":""}">${k+1}. ${esc(c.nombre)}</button>`).join("");
+}
+function avatarSvg(){return '<div class="avatar" aria-hidden="true">?</div>';}
+function abrir(id){
+  const c=CAMPOS.find(x=>x.id===id); if(!c)return;
+  if(!S.vis.includes(id)){S.vis.push(id);S.pts+=10;save();}
+  const p=c.persona, m=S.mis[id];
+  $("fichaBody").innerHTML=`<div class="fgrid"><div>
+    <h2>${esc(c.nombre)}</h2><p>${esc(c.hace)}</p>
+    <div class="facts"><div><b>Dónde se trabaja</b>${esc(c.donde)}</div>
+    <div><b>Cursos de la carrera que más usas</b><ul class="chips">${c.cursos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+    <button class="btn fill" type="button" id="irMision">${m===undefined?"Iniciar misión":"Repetir misión ("+m+" de 2)"}</button>
+  </div><aside class="persona">${p?`
+    <div style="display:flex;gap:14px;align-items:center">${avatarSvg()}<div><h3 style="margin:0">${esc(p.nombre)}</h3><div>${esc(p.cargo)}, ${esc(p.lugar)}</div><div class="empty">Promoción ${esc(p.promocion)}</div></div></div>
+    <p>“${esc(p.cita)}”</p>${p.video?`<p><a href="${esc(p.video)}" rel="noopener">Ver su video</a></p>`:""}`:`
+    <div style="display:flex;gap:14px;align-items:center">${avatarSvg()}<h3 style="margin:0">Testimonio por grabar</h3></div>
+    <p>Aquí aparecerá un egresado o profesional real que trabaja en este campo, con un video de 2 a 3 minutos sobre un día en su trabajo.</p>
+    <p class="empty">Lo que contará:</p><ul>${c.preguntas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
+  </aside></div>`;
+  $("irMision").onclick=()=>mision(id);
+  renderAll(); $("ficha").scrollIntoView({behavior:"smooth"});
+}
+let M=null;
+function mision(id){
+  const c=CAMPOS.find(x=>x.id===id); M={c,i:0,ok:0}; pintarQ(); const d=$("mision"); if(d.showModal)d.showModal(); else d.setAttribute("open","");
+}
+function pintarQ(){
+  const {c,i}=M,q=c.mision[i];
+  $("misionTit").textContent="Misión: "+c.nombre;$("misionPaso").textContent="Pregunta "+(i+1)+" de "+c.mision.length;
+  $("misionQ").textContent=q.q;$("misionFb").hidden=true;$("misionSig").hidden=true;
+  $("misionOpts").innerHTML=q.o.map((o,k)=>`<button type="button" data-k="${k}" aria-pressed="false">${esc(o)}</button>`).join("");
+}
+$("misionOpts").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]"); if(!b||b.disabled)return;
+  const q=M.c.mision[M.i],k=+b.dataset.k,ok=k===q.c;
+  $("misionOpts").querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.k===q.c){x.classList.add("ok");x.setAttribute("aria-pressed","true");}});
+  if(!ok){b.classList.add("bad");b.setAttribute("aria-pressed","true");} else M.ok++;
+  $("misionFb").textContent=(ok?"Correcto. ":"No era esa. ")+q.e;$("misionFb").hidden=false;
+  $("misionSig").textContent=M.i<M.c.mision.length-1?"Siguiente pregunta":"Terminar misión";$("misionSig").hidden=false;$("misionSig").focus();
+});
+$("misionSig").onclick=()=>{
+  if(M.i<M.c.mision.length-1){M.i++;pintarQ();return;}
+  const id=M.c.id,prev=S.mis[id]??0;
+  if(M.ok>prev){S.pts+=(M.ok-prev)*20+(M.ok===2?10:0);S.mis[id]=M.ok;} else if(S.mis[id]===undefined)S.mis[id]=M.ok;
+  save();$("mision").close?.();$("mision").removeAttribute("open");abrir(id);
+};
+$("cerrar").onclick=()=>{$("mision").close?.();$("mision").removeAttribute("open");};
+
+function renderOps(){
+  $("ops").innerHTML=OPS.map((o,k)=>`<div class="op"><h3>${esc(o.t)}</h3><div>${esc(o.d)}<div class="who">${esc(o.who)}</div></div><a href="${esc(o.url)}" rel="noopener" target="_blank" data-k="${k}">Abrir portal</a></div>`).join("");
+}
+$("ops").addEventListener("click",e=>{const a=e.target.closest("a[data-k]");if(a&&!S.ops.includes(+a.dataset.k)){S.ops.push(+a.dataset.k);save();renderAll();}});
+
+const medal=on=>`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${on?"#e0a526":"none"}" stroke="${on?"#b02e6b":"currentColor"}" stroke-width="3" opacity="${on?1:.35}"/><path d="M12 21l6 6 11-13" fill="none" stroke="${on?"#10201f":"currentColor"}" stroke-width="3" opacity="${on?1:.25}"/></svg>`;
+function renderLibreta(){
+  const n=nivel();
+  $("niveles").innerHTML=NIVELES.map(l=>`<li class="${l===n?"on":""}">${l[0]} · ${l[1]} pts</li>`).join("");
+  $("sellos").innerHTML=CAMPOS.map(c=>`<div class="sello${S.vis.includes(c.id)?" on":""}">${esc(c.nombre)}</div>`).join("");
+  $("badges").innerHTML=INSIGNIAS.map(b=>{const on=b.ok(S);return `<div class="badge${on?" on":""}">${medal(on)}<div><b>${esc(b.n)}</b>${on?" (obtenida)":""}<p>${esc(b.d)}</p></div></div>`;}).join("");
+  $("libretaTxt").textContent=`Visitaste ${S.vis.length} de 7 estaciones y completaste ${Object.keys(S.mis).length} de 7 misiones.`;
+}
+function renderAll(){renderHud();renderMapa();renderLibreta();}
+
+document.addEventListener("click",e=>{const g=e.target.closest("[data-id]");if(g)abrir(g.dataset.id);});
+$("estaciones").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset?.id){e.preventDefault();abrir(e.target.dataset.id);}});
+document.querySelectorAll("[data-perfil]").forEach(b=>b.onclick=()=>{S.perfil=b.dataset.perfil;save();renderHud();});
+$("ciclo").onchange=e=>{S.ciclo=e.target.value;save();renderHud();};
+$("reiniciar").onclick=()=>{S={perfil:"",ciclo:"",vis:[],mis:{},ops:[],pts:0};save();renderAll();renderOps();};
+
+renderOps();renderAll();
+hot?.ready?.(d=>{if(d?.S){S=Object.assign(S,d.S);renderAll();}});
+}
+</script>
+</body>
+</html>
