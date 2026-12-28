@@ -28,6 +28,7 @@ Publica a una persona solo con su consentimiento informado firmado (Ley N.º 297
 
 - Es una sola página HTML, sin compilación ni dependencias.
 - El progreso de cada visitante (puntos, sellos, misiones) se guarda en su propio navegador.
+- Las fotos de `img/` son imágenes ilustrativas generadas con IA; no muestran a egresados reales.
 - Se publica sola en GitHub Pages con el flujo `.github/workflows/pages.yml` cada vez que se sube un cambio a `main`.
 
 ## Siguiente paso posible
