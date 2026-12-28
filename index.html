@@ -105,6 +105,8 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
 .dato b{display:block;font:900 30px/1.05 Archivo,sans-serif;font-stretch:70%;color:var(--river)}
 :root[data-theme=dark] .dato b{color:#7fd0c8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dato b{color:#7fd0c8}}
 .dato span{color:var(--soft);font-size:15px}
+.puestos{margin:6px 0 0;padding-left:18px;color:var(--soft);font-size:15px;display:grid;gap:6px}
+.dato.sector b{font-size:24px}
 .dato.sector{text-align:left;display:grid;gap:4px;align-content:start;cursor:pointer;font:inherit;transition:border-color .25s}.dato.sector:hover{border-color:var(--teal)}
 .etapas{display:grid;gap:10px}
 .etapa{border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
@@ -204,10 +206,10 @@ p{max-width:66ch}a{color:inherit}button{font:inherit;color:inherit;cursor:pointe
     <p class="note">Recorrido referencial. Los cursos exactos de cada ciclo están en la malla curricular oficial de la carrera.</p>
   </div>
   <div class="wrap info" id="trabajan" style="padding-top:10px">
-    <h2>Dónde han trabajado nuestros egresados</h2>
-    <p>Resumen de 13 trabajos de suficiencia profesional de Ingeniería Ambiental del repositorio de la Universidad Continental, en los que cada egresado describe el puesto con el que se tituló. Es una muestra, no un censo.</p>
-    <div class="datos"><button class="dato sector" type="button" data-ficha="mina"><b>3</b><span style="font-weight:700;color:var(--ink)">Minería</span><span>Cumplimiento de permisos, residuos industriales y tratamiento de agua en unidades mineras.</span></button><button class="dato sector" type="button" data-ficha="obra"><b>4</b><span style="font-weight:700;color:var(--ink)">Obras y SSOMA</span><span>Obras públicas y civiles, planta de beneficio minero y empresa de servicios.</span></button><button class="dato sector" type="button" data-ficha="eia"><b>3</b><span style="font-weight:700;color:var(--ink)">Monitoreo y consultoría</span><span>Laboratorio de monitoreo, consultora ambiental y vigilancia de la calidad del agua.</span></button><button class="dato sector" type="button" data-ficha="muni"><b>2</b><span style="font-weight:700;color:var(--ink)">Estado y municipios</span><span>Municipalidad distrital y Ministerio de Agricultura.</span></button><button class="dato sector" type="button" data-ficha="inv"><b>1</b><span style="font-weight:700;color:var(--ink)">Universidad</span><span>Analista del área de medio ambiente de la propia universidad.</span></button></div>
-    <p class="note">Fuente: <a href="https://repositorio.continental.edu.pe/" target="_blank" rel="noopener">Repositorio Institucional Continental</a>, trabajos de 2016 a 2025. Toca una tarjeta para ver la estación.</p>
+    <h2>Dónde trabajan nuestros egresados</h2>
+    <p>Puestos reales descritos por egresados de Ingeniería Ambiental en sus trabajos de suficiencia profesional para obtener el título.</p>
+    <div class="datos"><button class="dato sector" type="button" data-ficha="mina"><b>Minería</b><ul class="puestos"><li>Especialista de cumplimiento ambiental, Anglo American Quellaveco</li><li>Gestión de residuos sólidos industriales para la Compañía Minera Chungar</li><li>Tratamiento de agua potable en una unidad minera</li></ul></button><button class="dato sector" type="button" data-ficha="obra"><b>Obras y SSOMA</b><ul class="puestos"><li>Asistente SSOMA en obra pública, Huancayo</li><li>Medio ambiente en obras de construcción civil</li><li>SSOMA en planta de beneficio minero</li><li>Riesgos y contingencias, Eulen del Perú</li></ul></button><button class="dato sector" type="button" data-ficha="eia"><b>Monitoreo y consultoría</b><ul class="puestos"><li>Auxiliar de campo en monitoreo ambiental, Inspectorate Services Perú</li><li>Consultora ambiental en Huancayo</li><li>Calidad del agua superficial, Moquegua</li></ul></button><button class="dato sector" type="button" data-ficha="muni"><b>Estado y municipios</b><ul class="puestos"><li>Gestión de residuos agrarios, Ministerio de Agricultura y Riego</li><li>Municipalidad distrital de Velille, Cusco</li></ul></button><button class="dato sector" type="button" data-ficha="inv"><b>Universidad</b><ul class="puestos"><li>Analista de medio ambiente, Universidad Continental</li></ul></button></div>
+    <p class="note">Fuente: <a href="https://repositorio.continental.edu.pe/" target="_blank" rel="noopener">Repositorio Institucional Continental</a>. Toca un sector para ver la estación.</p>
   </div>
   <div class="wrap info" id="sueldos" style="padding-top:10px">
     <h2>¿Cuánto puede ganar un ingeniero ambiental?</h2>
