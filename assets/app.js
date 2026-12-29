@@ -461,7 +461,7 @@ iniciarTest();
 {const zona=document.getElementById("juegos"); if(zona){
 const ESC=document.getElementById("escena"),CAJA=document.getElementById("escenaCaja");
 const FERIA=new URLSearchParams(location.search).has("feria");
-const NOM={res:"Basura",agua:"Agua limpia",memo:"Memoria",tri:"Adivina"};
+const NOM={inv:"Investiga",agua:"Agua limpia",memo:"Memoria",tri:"Adivina"};
 let ses={};try{ses=JSON.parse(sessionStorage.getItem("ra-ses")||"{}");}catch(e){}
 const leerRank=()=>{try{return JSON.parse(localStorage.getItem("ra-rank")||"[]");}catch(e){return [];}};
 const total=()=>Object.values(ses).reduce((a,b)=>a+b,0);
@@ -494,25 +494,48 @@ CAJA.addEventListener("click",e=>{const b=e.target.closest("[data-otra]");if(b)J
 const reloj=(seg,alTick,alFin)=>{let t=seg;alTick(t);const id=setInterval(()=>{t--;alTick(t);if(t<=0){clearInterval(id);alFin();}},1000);parar=()=>clearInterval(id);return ()=>clearInterval(id);};
 const plural=(n,a,b)=>n+" "+(n===1?a:b);
 
-/* 1. Separa la basura */
-const RES=[["🧴","Botella de plástico","v","El plástico limpio se recicla: va al tacho verde."],["📦","Caja de cartón","v","El cartón limpio se recicla."],["🥫","Lata de atún","v","Las latas son de metal y se reciclan."],["🫙","Frasco de vidrio","v","El vidrio se puede reciclar muchas veces."],["📰","Periódico","v","El papel seco se recicla."],
- ["🍌","Cáscara de plátano","m","Es un resto de comida: con eso se hace abono para las plantas."],["🥬","Restos de verduras","m","Los restos de comida se convierten en abono."],["🍂","Hojas secas","m","Las hojas y ramas también se vuelven abono."],["🥚","Cáscara de huevo","m","Es un resto de comida: va al marrón."],
- ["🧻","Papel higiénico usado","n","Está sucio y no se puede reciclar."],["🍬","Envoltura de golosina","n","Las envolturas brillantes casi nunca se reciclan."],["🧽","Esponja vieja","n","No se puede reciclar: va al tacho negro."],["😷","Mascarilla usada","n","No se recicla: va al tacho negro."],
- ["🔋","Pila usada","r","Las pilas tienen metales tóxicos: son peligrosas."],["💊","Medicinas vencidas","r","Las medicinas vencidas pueden hacer daño: son peligrosas."],["💡","Foco ahorrador","r","Tienen mercurio, un metal tóxico."],["🧪","Envase de insecticida","r","Los envases de venenos son peligrosos."]];
-const TACHOS=[["v","t-verde","♻️","Verde","Se recicla"],["m","t-marron","🍎","Marrón","Restos de comida y plantas"],["n","t-negro","🗑️","Negro","No se recicla"],["r","t-rojo","⚠️","Rojo","Peligroso"]];
-function jRes(){intro("Separa la basura","muni","Así separan la basura las municipalidades del Perú.",["Aparece un objeto que alguien botó.","Toca el tacho del color correcto: verde, marrón, negro o rojo.","Tienes 30 segundos. Si aciertas varias seguidas, ganas puntos extra."],resJugar);}
-function resJugar(){
-  marco("Separa la basura","",`<div class="hud"><span class="tiempo" id="hT">30 s</span><span id="hP">0 pts</span><span id="hR">Seguidas: 0</span></div><div class="zona"><div class="item" id="item"></div><div class="tachos">${TACHOS.map(t=>`<button type="button" class="tacho ${t[1]}" data-t="${t[0]}"><i>${t[2]}</i>${t[3]}<small>${t[4]}</small></button>`).join("")}</div></div>`);
-  let mazo=barajar(RES),i=0,pts=0,bien=0,racha=0,bloq=false,vivo=true;
-  const ver=()=>{if(i>=mazo.length){mazo=barajar(RES);i=0;}const r=mazo[i];$("item").className="item";$("item").innerHTML=`<span class="emo">${r[0]}</span><b>${r[1]}</b><span class="por">¿A qué tacho va?</span>`;};
-  const fin=()=>{vivo=false;terminar("res",pts,bien>=10?"¡Eres un experto en separar basura!":"¡Buen intento!",`Acertaste ${plural(bien,"vez","veces")}. Los ingenieros ambientales de las municipalidades organizan el recojo y el reciclaje de la basura de toda la ciudad.`);};
-  reloj(30,t=>{const e=$("hT");e.textContent=t+" s";e.classList.toggle("poco",t<=10);},fin);
-  CAJA.querySelector(".tachos").addEventListener("click",e=>{const b=e.target.closest(".tacho");if(!b||bloq||!vivo)return;const r=mazo[i],ok=b.dataset.t===r[2];
-    bloq=true;if(ok){bien++;racha++;pts+=6+Math.min(racha,4);}else racha=0;
-    $("hP").textContent=Math.min(100,pts)+" pts";$("hR").textContent="Seguidas: "+racha;
-    $("item").classList.add(ok?"bien":"mal");$("item").querySelector(".por").textContent=(ok?"✓ ¡Bien! ":"✗ No. ")+r[3];
-    setTimeout(()=>{bloq=false;if(vivo){i++;ver();}},ok?700:1600);});
-  ver();
+/* 1. Investiga el río: método científico con herramientas de laboratorio */
+const HERR=[["ph","🧻","Tira de pH","Mide si el agua es ácida, como el jugo de limón."],["luz","🔦","Linterna","Ilumina el vaso para ver si el agua está turbia."],["mic","🔬","Microscopio","Muestra cosas tan pequeñas que no se ven a simple vista."]];
+const MUES=[
+ {id:"A",ico:"🏔️",t:"Arriba, cerca del nevado",ph:["Normal","#3aa655"],luz:["Transparente","#cfeaf5"],mic:["Casi nada",3]},
+ {id:"B",ico:"🌾",t:"Antes de la fábrica",ph:["Normal","#3aa655"],luz:["Transparente","#cfeaf5"],mic:["Muy poquita suciedad",6]},
+ {id:"C",ico:"🏭",t:"Justo después de la fábrica",ph:["Muy ácida","#d9402b"],luz:["Muy turbia","#8b6a3f"],mic:["Mucha suciedad",34]},
+ {id:"D",ico:"🏘️",t:"Más abajo, cerca del pueblo",ph:["Un poco ácida","#e0b023"],luz:["Algo turbia","#b9a47c"],mic:["Bastante suciedad",18]}];
+const NEC=8;
+function jInv(){intro("Investiga el río","inv","Investigar es hacer preguntas y medir para encontrar respuestas.",["Los peces del río se están muriendo. Llegaron 4 muestras de agua al laboratorio.","Elige una herramienta y tócala sobre cada muestra para medir. Los resultados se anotan solos.","Compara los resultados y descubre de dónde viene la contaminación."],invJugar);}
+function invJugar(){
+  marco("Investiga el río","",`<div class="hud"><span id="hM">Mediciones: 0 de 12</span><span id="hT">0 s</span></div>
+  <div class="zona"><p class="historia-inv">🐟 Los vecinos avisaron que los peces del río se están muriendo. ¿Qué está pasando?</p>
+   <div class="rio"><span>🏔️</span><i></i><b>A</b><i></i><b>B</b><i></i><span title="Fábrica">🏭</span><i></i><b>C</b><i></i><b>D</b><i></i><span>🏘️</span></div>
+   <p class="pide">1. Elige una herramienta</p>
+   <div class="herrs">${HERR.map(h=>`<button type="button" class="herr" data-h="${h[0]}"><span class="ico">${h[1]}</span><b>${h[2]}</b><small>${h[3]}</small></button>`).join("")}</div>
+   <p class="pide">2. Tócala sobre cada muestra</p>
+   <div class="mues">${MUES.map((m,k)=>`<button type="button" class="mu" data-k="${k}"><span class="mu-l">${m.id}</span><span class="vaso"><span class="liq"></span><span class="tira"></span><span class="haz"></span></span><b>${m.ico} ${m.t}</b><span class="res">${HERR.map(h=>`<span data-r="${h[0]}"><em>${h[1]}</em><span>?</span></span>`).join("")}</span><span class="lente"></span></button>`).join("")}</div>
+   <div id="invFin"><button type="button" class="btn grande" id="invConc" disabled>Haz al menos ${NEC} mediciones</button></div></div>`);
+  let herr=null,hechas={},n=0,seg=0;const id=setInterval(()=>{seg++;const e=$("hT");if(e)e.textContent=seg+" s";},1000);parar=()=>clearInterval(id);
+  CAJA.querySelector(".herrs").onclick=e=>{const b=e.target.closest(".herr");if(!b)return;herr=b.dataset.h;CAJA.querySelectorAll(".herr").forEach(x=>x.classList.toggle("sel",x===b));CAJA.querySelector(".mues").classList.add("listo");};
+  CAJA.querySelector(".mues").onclick=e=>{const b=e.target.closest(".mu");if(!b)return;
+    if(!herr){CAJA.querySelector(".herrs").classList.remove("pulso");void b.offsetWidth;CAJA.querySelector(".herrs").classList.add("pulso");return;}
+    const k=+b.dataset.k,m=MUES[k],key=k+herr,slot=b.querySelector(`[data-r="${herr}"] span`);
+    if(herr==="ph"){const t=b.querySelector(".tira");t.style.background=m.ph[1];t.classList.add("on");slot.textContent=m.ph[0];slot.style.color=m.ph[1];}
+    if(herr==="luz"){b.querySelector(".liq").style.background=m.luz[1];const hz=b.querySelector(".haz");hz.classList.remove("on");void hz.offsetWidth;hz.classList.add("on");slot.textContent=m.luz[0];}
+    if(herr==="mic"){const l=b.querySelector(".lente");l.innerHTML=Array.from({length:m.mic[1]},()=>`<i style="left:${10+Math.random()*80}%;top:${10+Math.random()*80}%"></i>`).join("");l.classList.remove("on");void l.offsetWidth;l.classList.add("on");setTimeout(()=>l.classList.remove("on"),1500);slot.textContent=m.mic[0];}
+    b.querySelector(`[data-r="${herr}"]`).classList.add("ok");
+    if(!hechas[key]){hechas[key]=1;n++;$("hM").textContent=`Mediciones: ${n} de 12`;}
+    const c=$("invConc");if(n>=NEC){c.disabled=false;c.textContent="🧠 Ya tengo pistas: dar mi conclusión";}else c.textContent=`Haz al menos ${NEC} mediciones (${n} de ${NEC})`;};
+  $("invFin").onclick=e=>{if(!e.target.closest("#invConc"))return;clearInterval(id);
+    let pts=n*3;
+    const P1=[["El nevado",0],["La fábrica",1],["El pueblo",0],["Los peces están enfermos solos",0]];
+    const P2=[["Avisar a la autoridad y pedir que la fábrica limpie su agua antes de botarla al río",1],["Echar cloro a todo el río",0],["Sacar a los peces del río",0]];
+    const pregunta=(txt,ops,alResp)=>{$("invFin").innerHTML=`<div class="concl"><p class="preg">${txt}</p><div class="resps largo">${barajar(ops).map(o=>`<button type="button" data-ok="${o[1]}">${esc(o[0])}</button>`).join("")}</div><div class="jdato" id="invD"></div></div>`;
+      $("invFin").querySelector(".concl").scrollIntoView({behavior:"smooth",block:"nearest"});
+      $("invFin").querySelector(".resps").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const ok=b.dataset.ok==="1";
+        $("invFin").querySelectorAll(".resps button").forEach(x=>{x.disabled=true;if(x.dataset.ok==="1")x.classList.add("bien");else if(x===b)x.classList.add("mal");});alResp(ok);};};
+    pregunta("¿De dónde viene la contaminación que mata a los peces?",P1,ok=>{if(ok)pts+=40;
+      $("invD").textContent=(ok?"✓ ¡Bien deducido! ":"✗ Mira otra vez tus resultados. ")+"Antes de la fábrica (B) el agua estaba bien, y justo después (C) se volvió ácida y turbia. Más abajo (D) sigue mal porque el río arrastra la contaminación.";
+      setTimeout(()=>pregunta("Y ahora, ¿qué harías como ingeniero ambiental?",P2,ok2=>{if(ok2)pts+=24;
+        $("invD").textContent=(ok2?"✓ ¡Exacto! ":"✗ Eso no resuelve el problema. ")+"Lo correcto es avisar a la autoridad, que puede exigir a la fábrica que trate su agua.";
+        setTimeout(()=>terminar("inv",pts,pts>=90?"¡Eres un gran investigador!":"¡Buena investigación!",`Hiciste ${n} mediciones en ${plural(seg,"segundo","segundos")}. Así trabaja un investigador ambiental: pregunta, mide, compara y concluye. En la universidad puedes investigar desde los primeros ciclos y presentar tus resultados en la Feria de Proyectos.`),3200);}),4200);});};
 }
 
 /* 2. Limpia el agua del río: planta animada */
@@ -610,7 +633,7 @@ function triJugar(){
     corte=reloj(15,t=>{const e=$("hT");if(e){e.textContent=t+" s";e.classList.toggle("poco",t<=5);}},()=>resolver(null));};
   ver();
 }
-const JUEGO={res:jRes,agua:jAgua,memo:jMemo,tri:jTri},JUGAR={res:resJugar,agua:aguaJugar,memo:memoJugar,tri:triJugar};
+const JUEGO={inv:jInv,agua:jAgua,memo:jMemo,tri:jTri},JUGAR={inv:invJugar,agua:aguaJugar,memo:memoJugar,tri:triJugar};
 zona.addEventListener("click",e=>{const b=e.target.closest(".juego");if(b)JUEGO[b.dataset.j]();});
 $("guardarBtn").onclick=()=>{const n=($("guardarNom").value||"").trim().slice(0,18);if(!n){$("guardarNom").focus();return;}
   const r=leerRank();r.push({n,p:total(),f:Date.now()});r.sort((a,b)=>b.p-a.p||a.f-b.f);try{localStorage.setItem("ra-rank",JSON.stringify(r.slice(0,50)));}catch(e){}

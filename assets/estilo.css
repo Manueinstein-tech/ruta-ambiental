@@ -682,3 +682,33 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 .carta .dfoto em{position:relative;font-style:normal;background:#1b1030d9;color:#fff;width:100%;padding:5px 4px;font-size:clamp(10.5px,1.5vw,13px);line-height:1.2}
 .adiv img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin-bottom:12px}
 .resps.largo{grid-template-columns:1fr}.resps.largo button{text-align:left;font-size:15.5px;padding:13px 16px}
+/* investiga el río */
+.historia-inv{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#fff6e0;font-weight:700}
+.rio{display:flex;align-items:center;gap:4px;margin-bottom:12px;font-size:22px}
+.rio i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#7fcdf0,#5bbbe6)}
+.rio i:nth-of-type(n+4){background:linear-gradient(90deg,#9c8a5e,#b9a47c)}
+.rio b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--uc);color:#fff;font-size:13px;flex:none}
+.herrs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.herrs.pulso{animation:temblar .35s}
+.herr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;color:inherit;cursor:pointer}
+.herr .ico{font-size:30px}.herr b{font-size:15px}.herr small{color:var(--soft);font-size:12px;line-height:1.25}
+.herr.sel{border-color:var(--uc);background:var(--uc-claro);box-shadow:0 0 0 3px #6400c333}
+.mues{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.mu{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;color:inherit;cursor:pointer;text-align:center;overflow:hidden}
+.mues.listo .mu{border-style:dashed;border-color:var(--uc)}.mues.listo .mu:hover{background:#faf7ff}
+.mu-l{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:var(--uc);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}
+.mu b{font-size:12.5px;line-height:1.25}
+.vaso{position:relative;width:46px;height:58px;border:3px solid #9aa3ad;border-top:0;border-radius:0 0 10px 10px;background:#f4f7f9}
+.vaso .liq{position:absolute;left:0;right:0;bottom:0;height:75%;background:#d8dde2;border-radius:0 0 7px 7px;transition:background 1s}
+.vaso .tira{position:absolute;right:-12px;top:-10px;width:7px;height:44px;border-radius:2px;background:#eee;opacity:0;transition:opacity .4s,background 1s}.vaso .tira.on{opacity:1}
+.vaso .haz{position:absolute;inset:-6px -14px;background:radial-gradient(ellipse at 0 50%,#fff8b0cc,transparent 70%);opacity:0;pointer-events:none}.vaso .haz.on{animation:haz 1.2s ease}
+@keyframes haz{30%{opacity:1}to{opacity:0}}
+.res{display:grid;gap:3px;width:100%}
+.res>span{display:flex;gap:4px;align-items:center;font-size:11.5px;font-weight:700;padding:3px 5px;border-radius:6px;background:#f3f4f6;color:var(--soft);text-align:left;line-height:1.2}
+.res>span.ok{background:var(--uc-claro);color:var(--ink)}.res em{font-style:normal}
+.lente{position:absolute;top:8px;left:50%;margin-left:min(-44%,-60px);width:max(88%,120px);aspect-ratio:1/1;border-radius:50%;border:5px solid #333;background:#eaf6ea;opacity:0;transform:scale(.4);pointer-events:none;z-index:3}
+.lente i{position:absolute;width:6px;height:6px;border-radius:50%;background:#5a4128}
+.lente.on{animation:lente 1.5s ease forwards}
+@keyframes lente{15%,80%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}
+.concl{animation:entrar .3s ease both}
+@media(max-width:640px){.mues{grid-template-columns:repeat(2,1fr)}.herr small{display:none}}
