@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6400c3">
+<title>Juegos | Ruta Ambiental</title>
+<meta name="claude:search" content="Minijuegos sobre Ingeniería Ambiental para la feria: clasifica residuos, arma una planta de agua, memoria y trivia de entidades ambientales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css?v=202612281859">
+</head>
+<body>
+<header class="nav" id="topbar"><div class="wrap">
+  <a class="marca" href="index.html"><img class="logo-img" src="img/logo.png" alt="" onload="this.nextElementSibling.remove()" onerror="this.remove()"><span class="mk"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 23l8-10 6 7 4-4 8 9z" fill="#fff"/><path d="M3 27c7-4 12 3 28-3" stroke="#d6c2fb" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><span class="nom"><b>Ruta Ambiental</b><small>Ingeniería Ambiental</small></span></a>
+  <button class="hamb" type="button" id="hamb" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">☰</button>
+  <ul class="menu" id="menu"><li><a href="juegos.html">Juegos</a></li><li><a href="carrera.html">La carrera</a></li><li><a href="campos.html">Campos laborales</a></li><li><a href="egresados.html">Egresados</a></li><li><a href="investigacion.html">Premios</a></li><li><a href="sueldos.html">Sueldos</a></li><li><a href="oportunidades.html">Oportunidades</a></li><li class="solo-movil"><a href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a></li></ul>
+  <a class="btn cta-nav" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a>
+</div></header>
+<main id="inicio">
+<section class="cabpag foto-voluntariado" style="background-image:linear-gradient(90deg,#6400c3f2 0%,#6400c3d9 55%,#6400c366 100%),url(img/voluntariado.jpg)"><div class="wrap"><p class="migas"><a href="index.html">Inicio</a> / Juegos</p><h1>Juega y descubre la carrera</h1><p>Cuatro retos de un minuto sobre lo que hace un ingeniero ambiental. Suma hasta 400 puntos y entra al ranking de la feria.</p></div></section>
+<section class="bloque"><div class="wrap">
+  <div class="jg-top">
+    <div class="marcador">
+      <span>Tu puntaje</span>
+      <div class="tot"><span id="totPts">0</span> <small>de 400</small></div>
+      <div class="jbarra"><i id="totBar"></i></div>
+      <div class="insig" id="insig"></div>
+      <div id="guardarBox" hidden><div class="guardar"><input id="guardarNom" maxlength="18" placeholder="Tu apodo" aria-label="Tu apodo para el ranking"><button class="btn claro" type="button" id="guardarBtn">Entrar al ranking</button></div><p id="guardarMsg" style="margin:8px 0 0;font-weight:700"></p></div>
+      <div class="jacc"><button class="btn jlinea" type="button" id="nuevoBtn">Nuevo jugador</button><a class="btn claro" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a></div>
+    </div>
+    <div class="ranking"><h3>Ranking de la feria</h3><p>Los mejores puntajes en este dispositivo. Usa un apodo, no tu nombre completo.</p><ol id="rankLista"></ol></div>
+  </div>
+  <div class="juegos" id="juegos">
+    <button type="button" class="juego" data-j="res"><img src="img/muni.jpg" alt="" loading="lazy"><span class="jin"><h3>Clasifica los residuos</h3><p>Separa la basura en el tacho correcto antes de que se acabe el tiempo.</p><span class="jpie"><span class="dur">30 segundos</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="agua"><img src="img/agua.jpg" alt="" loading="lazy"><span class="jin"><h3>Arma la planta de agua</h3><p>Ordena las etapas para que el agua del río llegue limpia a tu casa.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="memo"><img src="img/eia.jpg" alt="" loading="lazy"><span class="jin"><h3>Problema y solución</h3><p>Juego de memoria: une cada problema ambiental con su solución.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="tri"><img src="img/fisc.jpg" alt="" loading="lazy"><span class="jin"><h3>Detective ambiental</h3><p>¿Quién fiscaliza, quién aprueba, quién protege? Adivina la entidad.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+  </div>
+  <div class="qrbox"><img src="img/qr-juegos.png" alt="Código QR de esta página"><div><b>Juega en tu celular</b><p>Escanea el código para abrir los juegos en tu teléfono y compartirlos con tus amigos.</p></div></div>
+</div></section>
+<div class="escena" id="escena" role="dialog" aria-modal="true" aria-label="Juego"><div class="jcaja" id="escenaCaja"></div></div><section class="cta-final"><div class="wrap"><div><h2>Tu futuro empieza aquí</h2><p>Conoce las modalidades de admisión, los campus y las fechas en la web oficial de la universidad.</p></div><a class="btn claro" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a></div></section>
+</main>
+<footer class="pie"><div class="wrap">
+  <div class="cols">
+    <div><a class="marca" href="index.html" style="color:#fff;margin-bottom:14px"><span class="mk"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 23l8-10 6 7 4-4 8 9z" fill="#6400c3"/><path d="M3 27c7-4 12 3 28-3" stroke="#a982ea" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><span><b>Ruta Ambiental</b></span></a><p>Web informativa sobre la carrera de Ingeniería Ambiental de la Universidad Continental, campus Huancayo.</p></div>
+    <div><h3>Páginas</h3><ul><li><a href="juegos.html">Juegos</a></li><li><a href="carrera.html">La carrera</a></li><li><a href="campos.html">Campos laborales</a></li><li><a href="egresados.html">Egresados</a></li><li><a href="investigacion.html">Premios</a></li><li><a href="sueldos.html">Sueldos</a></li><li><a href="oportunidades.html">Oportunidades</a></li></ul></div>
+    <div><h3>Fuentes</h3><ul><li><a href="https://ucontinental.edu.pe/carrera/ingenieria-ambiental/" target="_blank" rel="noopener">Universidad Continental</a></li><li><a href="https://repositorio.continental.edu.pe/" target="_blank" rel="noopener">Repositorio Institucional</a></li><li><a href="https://ponteencarrera.minedu.gob.pe/pec-portal-web/Inicio/como-va-el-empleo" target="_blank" rel="noopener">Ponte en Carrera</a></li><li><a href="https://www.gob.pe/oefa" target="_blank" rel="noopener">OEFA</a></li></ul></div>
+    <div><h3>¿Eres egresado?</h3><p>Si trabajas en alguno de los ocho campos y quieres contar tu experiencia, escribe a la coordinación de la escuela para grabar tu testimonio.</p></div>
+  </div>
+  <div class="legal">
+    <p>Prototipo de propuesta académica para la Escuela Académico Profesional de Ingeniería Ambiental de la Universidad Continental. No es un sitio oficial de la universidad. Los testimonios se publican solo con el consentimiento de cada persona, conforme a la Ley N.º 29733.</p>
+    <p>Las fotografías de cada campo son imágenes ilustrativas generadas con inteligencia artificial; no muestran a egresados reales.</p>
+  </div>
+</div></footer>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confeti" aria-hidden="true"></canvas>
+<script src="assets/app.js?v=202612281859"></script>
+</body>
+</html>

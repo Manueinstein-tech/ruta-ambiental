@@ -457,4 +457,124 @@ iniciarTest();
  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("vis");x.target.querySelectorAll(".logros .logro b").forEach(contar);if(x.target.matches(".logros"))x.target.querySelectorAll(".logro b").forEach(contar);io.unobserve(x.target);}}),{threshold:.15});
  document.querySelectorAll(".cab,.fotocards,.campos,.historia,.logros,.hitos,.vol,.linea,.certs,.revisa,.ideas,.escala,.test,.simu,.datos,.porque-box").forEach(el=>{el.classList.add("rev");io.observe(el);});}
 
+
+/* ---------- juegos de la feria ---------- */
+{const zona=document.getElementById("juegos"); if(zona){
+const ESC=document.getElementById("escena"),CAJA=document.getElementById("escenaCaja");
+const FERIA=new URLSearchParams(location.search).has("feria");
+const NOM={res:"Residuos",agua:"Planta de agua",memo:"Memoria",tri:"Detective"};
+let ses={};try{ses=JSON.parse(sessionStorage.getItem("ra-ses")||"{}");}catch(e){}
+const leerRank=()=>{try{return JSON.parse(localStorage.getItem("ra-rank")||"[]");}catch(e){return [];}};
+const total=()=>Object.values(ses).reduce((a,b)=>a+b,0);
+const guardarSes=()=>{try{sessionStorage.setItem("ra-ses",JSON.stringify(ses));}catch(e){}};
+function pintarMarcador(){
+  const t=total();$("totPts").textContent=t;$("totBar").style.width=(t/400*100)+"%";
+  $("insig").innerHTML=Object.keys(NOM).map(k=>`<span class="${ses[k]!=null?"jok":""}">${ses[k]!=null?"✓ ":""}${NOM[k]}${ses[k]!=null?": "+ses[k]:""}</span>`).join("");
+  document.querySelectorAll(".juego").forEach(b=>{const k=b.dataset.j,h=b.querySelector(".hecho");if(ses[k]!=null){if(!h)b.insertAdjacentHTML("beforeend",`<span class="hecho">${ses[k]} pts</span>`);else h.textContent=ses[k]+" pts";}else if(h)h.remove();});
+  $("guardarBox").hidden=!Object.keys(ses).length;
+  const r=leerRank();$("rankLista").innerHTML=r.length?r.slice(0,10).map(x=>`<li><span>${esc(x.n)}</span><b>${x.p}</b></li>`).join(""):`<li class="vacio">Aún no hay puntajes. ¡Sé el primero!</li>`;
+}
+function confeti(){const c=document.createElement("div");c.className="confeti";const col=["#6400c3","#f4c430","#1b8a3a","#ffffff","#c62828"];
+  for(let i=0;i<60;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=col[i%col.length];e.style.animationDelay=Math.random()*.5+"s";c.appendChild(e);}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}
+let parar=()=>{};
+function abrir(){ESC.classList.add("abierta");document.body.style.overflow="hidden";}
+function cerrar(){parar();parar=()=>{};ESC.classList.remove("abierta");document.body.style.overflow="";}
+ESC.addEventListener("click",e=>{if(e.target===ESC||e.target.closest(".cerrar"))cerrar();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ESC.classList.contains("abierta"))cerrar();});
+const barajar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const marco=(t,sub,cuerpo)=>{CAJA.innerHTML=`<button class="cerrar" type="button" aria-label="Cerrar">×</button><h2>${t}</h2><p class="sub">${sub}</p>${cuerpo}`;};
+function terminar(k,pts,titulo,campo,txtCampo){
+  pts=Math.max(0,Math.min(100,Math.round(pts)));const antes=ses[k];if(antes==null||pts>antes)ses[k]=pts;guardarSes();pintarMarcador();
+  if(pts>=70)confeti();
+  CAJA.querySelector(".zona").innerHTML=`<div class="jfin"><div class="jpts">${pts}</div><h3>${esc(titulo)}</h3><p>${esc(txtCampo)}</p>
+   <div class="jacc"><button class="btn" type="button" data-otra="${k}">Jugar de nuevo</button><a class="btn ghost" href="campos.html" data-c="${campo}">Ver este campo laboral</a><a class="btn ghost" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a></div></div>`;
+}
+CAJA.addEventListener("click",e=>{const b=e.target.closest("[data-otra]");if(b)JUEGO[b.dataset.otra]();});
+const reloj=(seg,alTick,alFin)=>{let t=seg;alTick(t);const id=setInterval(()=>{t--;alTick(t);if(t<=0){clearInterval(id);alFin();}},1000);parar=()=>clearInterval(id);return ()=>clearInterval(id);};
+
+/* 1. Clasifica los residuos (NTP 900.058:2019, ámbito municipal) */
+const RES=[["🧴","Botella de plástico","v","El plástico limpio es aprovechable: va al tacho verde."],["📦","Caja de cartón","v","Papel y cartón limpios se reciclan."],["🥫","Lata de conserva","v","Los metales son aprovechables."],["🫙","Frasco de vidrio","v","El vidrio se puede reciclar muchas veces."],["📰","Periódico","v","El papel seco es aprovechable."],
+ ["🍌","Cáscara de plátano","m","Los restos orgánicos sirven para hacer compost."],["🥬","Restos de verduras","m","Con lo orgánico se produce abono."],["🍂","Hojas secas","m","Los restos de poda también son orgánicos."],["🥚","Cáscara de huevo","m","Es orgánica y aporta calcio al compost."],
+ ["🧻","Papel higiénico usado","n","Está contaminado: no se puede aprovechar."],["🍬","Envoltura de golosina","n","Las envolturas metalizadas casi nunca se reciclan."],["🧽","Esponja vieja","n","No es aprovechable: va al tacho negro."],["😷","Mascarilla usada","n","Es un residuo no aprovechable."],
+ ["🔋","Pila usada","r","Las pilas tienen metales tóxicos: son peligrosas."],["💊","Medicinas vencidas","r","Los medicamentos vencidos son residuos peligrosos."],["💡","Foco ahorrador","r","Los focos ahorradores contienen mercurio."],["🧪","Envase de insecticida","r","Los envases de químicos son peligrosos."]];
+const TACHOS=[["v","t-verde","♻️","Verde","Aprovechables"],["m","t-marron","🌱","Marrón","Orgánicos"],["n","t-negro","🗑️","Negro","No aprovechables"],["r","t-rojo","⚠️","Rojo","Peligrosos"]];
+function jRes(){
+  marco("Clasifica los residuos","Tienes 30 segundos. Toca el tacho correcto para cada residuo, con los colores de la norma técnica peruana.",
+   `<div class="hud"><span class="tiempo" id="hT">30 s</span><span id="hP">0 pts</span><span id="hR">Racha: 0</span></div><div class="zona"><div class="item" id="item"></div><div class="tachos">${TACHOS.map(t=>`<button type="button" class="tacho ${t[1]}" data-t="${t[0]}"><i>${t[2]}</i>${t[3]}<small>${t[4]}</small></button>`).join("")}</div></div>`);
+  abrir();let mazo=barajar(RES),i=0,pts=0,bien=0,racha=0,bloq=false,vivo=true;
+  const ver=()=>{if(i>=mazo.length){mazo=barajar(RES);i=0;}const r=mazo[i];$("item").className="item";$("item").innerHTML=`<span class="emo">${r[0]}</span><b>${r[1]}</b><span class="por"></span>`;};
+  const fin=()=>{vivo=false;terminar("res",pts,bien>=10?"¡Eres un experto en residuos!":"¡Buen intento!","muni",`Acertaste ${bien}. Separar bien los residuos es el primer paso de la gestión que diseñan los ingenieros ambientales en las municipalidades.`);};
+  reloj(30,t=>{const e=$("hT");e.textContent=t+" s";e.classList.toggle("poco",t<=10);},fin);
+  CAJA.querySelector(".tachos").addEventListener("click",e=>{const b=e.target.closest(".tacho");if(!b||bloq||!vivo)return;const r=mazo[i],ok=b.dataset.t===r[2];
+    bloq=true;if(ok){bien++;racha++;pts+=6+Math.min(racha,4);}else racha=0;
+    $("hP").textContent=Math.min(100,pts)+" pts";$("hR").textContent="Racha: "+racha;
+    $("item").classList.add(ok?"bien":"mal");$("item").querySelector(".por").textContent=(ok?"✓ ":"✗ ")+r[3];
+    setTimeout(()=>{bloq=false;if(vivo){i++;ver();}},ok?650:1400);});
+  ver();
+}
+
+/* 2. Ordena la planta de agua potable */
+const PASOS=[["Captación","Se toma el agua del río o del manantial."],["Coagulación","Se añade un coagulante que junta la suciedad fina."],["Floculación","Se mezcla despacio y se forman grumos (flóculos)."],["Sedimentación","Los grumos se hunden y quedan en el fondo."],["Filtración","El agua pasa por arena y grava."],["Desinfección","El cloro elimina los microbios: lista para beber."]];
+function jAgua(){
+  marco("Arma la planta de agua potable","Toca las etapas en el orden correcto para que el agua del río llegue limpia a las casas. Cada error resta puntos.",
+   `<div class="hud"><span id="hT">0 s</span><span id="hE">Errores: 0</span></div><div class="zona"><div class="orden-meta">${PASOS.map(()=>"<div>¿?</div>").join("")}</div><div class="fichas">${barajar(PASOS.map((p,k)=>k)).map(k=>`<button type="button" class="ficha" data-k="${k}">${PASOS[k][0]}</button>`).join("")}</div></div>`);
+  abrir();let sig=0,err=0,seg=0;const id=setInterval(()=>{seg++;const e=$("hT");if(e)e.textContent=seg+" s";},1000);parar=()=>clearInterval(id);
+  CAJA.querySelector(".fichas").addEventListener("click",e=>{const b=e.target.closest(".ficha");if(!b)return;const k=+b.dataset.k;
+    if(k===sig){const slot=CAJA.querySelectorAll(".orden-meta div")[sig];slot.classList.add("lleno");slot.innerHTML=`<span><b>${PASOS[k][0]}</b><small>${PASOS[k][1]}</small></span>`;b.remove();sig++;
+      if(sig===PASOS.length){clearInterval(id);setTimeout(()=>terminar("agua",100-err*12-Math.max(0,seg-15),err===0?"¡Planta perfecta!":"¡El agua ya está limpia!","agua",`Lo lograste en ${seg} ${seg===1?"segundo":"segundos"} con ${err} ${err===1?"error":"errores"}. Diseñar y operar plantas de tratamiento es uno de los trabajos del ingeniero ambiental en agua y saneamiento.`),900);}}
+    else{err++;$("hE").textContent="Errores: "+err;b.classList.remove("mal");void b.offsetWidth;b.classList.add("mal");}});
+}
+
+/* 3. Memoria: problema y solución */
+const PARES=[["🏭","Agua residual de la ciudad","🚰","Planta de tratamiento"],["🗑️","Basura en las calles","♻️","Segregación y reciclaje"],["💨","Humo de chimeneas","📈","Monitoreo del aire"],["🛣️","Nueva carretera o mina","📋","Estudio de impacto ambiental"],["⛏️","Suelo con metales pesados","🌿","Remediación de suelos"],["🥕","Restos del mercado","🪱","Compostaje"]];
+function jMemo(){
+  const cartas=barajar(PARES.flatMap((p,k)=>[{k,s:0,e:p[0],t:p[1]},{k,s:1,e:p[2],t:p[3]}]));
+  marco("Memoria: problema y solución","Voltea dos cartas y une cada problema ambiental con su solución. Mientras menos intentos, más puntos.",
+   `<div class="hud"><span id="hI">Intentos: 0</span><span id="hPa">Pares: 0 de ${PARES.length}</span></div><div class="zona"><div class="memo">${cartas.map((c,i)=>`<button type="button" class="carta${c.s?" sol":""}" data-i="${i}" aria-label="Carta ${i+1}"><span class="cara"><span class="f">?</span><span class="d"><i>${c.e}</i>${esc(c.t)}</span></span></button>`).join("")}</div></div>`);
+  abrir();let abiertas=[],intentos=0,pares=0,bloq=false;
+  CAJA.querySelector(".memo").addEventListener("click",e=>{const b=e.target.closest(".carta");if(!b||bloq||b.classList.contains("vuelta")||b.classList.contains("par"))return;
+    b.classList.add("vuelta");abiertas.push(b);if(abiertas.length<2)return;
+    intentos++;$("hI").textContent="Intentos: "+intentos;const [x,y]=abiertas.map(c=>cartas[+c.dataset.i]);
+    if(x.k===y.k){abiertas.forEach(c=>{c.classList.remove("vuelta");c.classList.add("par");});abiertas=[];pares++;$("hPa").textContent=`Pares: ${pares} de ${PARES.length}`;
+      if(pares===PARES.length)setTimeout(()=>terminar("memo",100-(intentos-PARES.length)*6,"¡Memoria de ingeniero!","eia",`Lo resolviste en ${intentos} intentos. Encontrar la solución para cada problema es justo lo que hace un consultor ambiental.`),700);}
+    else{bloq=true;setTimeout(()=>{abiertas.forEach(c=>c.classList.remove("vuelta"));abiertas=[];bloq=false;},900);}});
+}
+
+/* 4. Detective ambiental: ¿qué entidad lo hace? */
+const TRI=[["¿Qué entidad fiscaliza a las empresas para que no contaminen?","OEFA","El OEFA supervisa y sanciona a las empresas que incumplen sus compromisos ambientales."],
+ ["¿Quién aprueba los estudios de impacto ambiental detallados de los grandes proyectos?","SENACE","El SENACE revisa y aprueba los EIA detallados de proyectos de inversión."],
+ ["¿Qué entidad cuida las áreas naturales protegidas, como reservas y parques nacionales?","SERNANP","El SERNANP gestiona las áreas naturales protegidas del Perú."],
+ ["¿Quién otorga las licencias para usar el agua de ríos y lagunas?","ANA","La Autoridad Nacional del Agua administra los recursos hídricos."],
+ ["¿Qué entidad supervisa a las empresas que dan agua potable y desagüe?","SUNASS","La SUNASS regula y supervisa a las empresas de saneamiento."],
+ ["¿Qué ministerio aprueba los Estándares de Calidad Ambiental del agua y del aire?","MINAM","El Ministerio del Ambiente aprueba los ECA."],
+ ["¿Dónde registras la patente de tu invento?","Indecopi","En el Indecopi se registran las patentes de invención."]];
+const ENT=["OEFA","SENACE","SERNANP","ANA","SUNASS","MINAM","Indecopi"];
+function jTri(){
+  const qs=barajar(TRI).slice(0,5);let i=0,pts=0,bien=0;
+  marco("Detective ambiental","Cinco preguntas, 12 segundos cada una. ¿Qué entidad se encarga de cada tarea? Responder rápido da puntos extra.",
+   `<div class="hud"><span class="tiempo" id="hT">12 s</span><span id="hN">1 de 5</span><span id="hP">0 pts</span></div><div class="zona"></div>`);
+  abrir();let corte=()=>{};
+  const ver=()=>{if(i>=qs.length){terminar("tri",pts,bien===5?"¡Detective de primera!":"¡Buen trabajo, detective!","fisc",`Acertaste ${bien} de 5. Estas entidades contratan ingenieros ambientales para fiscalizar, evaluar y proteger el ambiente.`);return;}
+    const q=qs[i],ops=barajar([q[1],...barajar(ENT.filter(x=>x!==q[1])).slice(0,3)]);let t0=Date.now(),hecho=false;
+    $("hN").textContent=`${i+1} de 5`;
+    CAJA.querySelector(".zona").innerHTML=`<p class="preg">${esc(q[0])}</p><div class="resps">${ops.map(o=>`<button type="button">${esc(o)}</button>`).join("")}</div><div class="jdato" id="dato"></div>`;
+    const resolver=(b)=>{if(hecho)return;hecho=true;corte();const ok=b&&b.textContent===q[1];
+      CAJA.querySelectorAll(".resps button").forEach(x=>{if(x.textContent===q[1])x.classList.add("bien");else if(x===b)x.classList.add("mal");});
+      if(ok){bien++;pts+=14+Math.max(0,6-Math.floor((Date.now()-t0)/2000));}$("hP").textContent=pts+" pts";
+      $("dato").textContent=(ok?"✓ ":b?"✗ ":"⏱ Se acabó el tiempo. ")+q[2];setTimeout(()=>{i++;ver();},2200);};
+    CAJA.querySelector(".resps").onclick=e=>{const b=e.target.closest("button");if(b)resolver(b);};
+    corte=reloj(12,t=>{const e=$("hT");if(e){e.textContent=t+" s";e.classList.toggle("poco",t<=4);}},()=>resolver(null));};
+  ver();
+}
+const JUEGO={res:jRes,agua:jAgua,memo:jMemo,tri:jTri};
+zona.addEventListener("click",e=>{const b=e.target.closest(".juego");if(b)JUEGO[b.dataset.j]();});
+$("guardarBtn").onclick=()=>{const n=($("guardarNom").value||"").trim().slice(0,18);if(!n){$("guardarNom").focus();return;}
+  const r=leerRank();r.push({n,p:total(),f:Date.now()});r.sort((a,b)=>b.p-a.p||a.f-b.f);try{localStorage.setItem("ra-rank",JSON.stringify(r.slice(0,50)));}catch(e){}
+  $("guardarNom").value="";pintarMarcador();$("guardarMsg").textContent=`¡Listo, ${n}! Ya estás en el ranking.`;};
+$("nuevoBtn").onclick=()=>{ses={};guardarSes();$("guardarMsg").textContent="";pintarMarcador();scrollTo({top:0,behavior:"smooth"});};
+if(FERIA){let ocio;const re=()=>{clearTimeout(ocio);ocio=setTimeout(()=>{cerrar();ses={};guardarSes();pintarMarcador();scrollTo({top:0});},90000);};["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,re,{passive:true}));re();}
+pintarMarcador();
+}}
+
 }
