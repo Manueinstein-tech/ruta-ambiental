@@ -861,6 +861,7 @@ if(location.hash==="#aventura")abrirAv();
   try{history.replaceState(null,"","?sector="+k);}catch(e){}
   if(mover){const p=document.getElementById("s-"+k);if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView({behavior:"smooth",block:"start"});}};
  sc.addEventListener("click",e=>{const b=e.target.closest("button");if(b)ver(b.dataset.s,true);});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-ver]");if(!b)return;ver(b.dataset.ver,false);const c=document.getElementById("consejos");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});});
  ver(new URLSearchParams(location.search).get("sector")||"agua",false);}}
 
 }
