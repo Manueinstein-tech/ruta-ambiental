@@ -690,72 +690,72 @@ pintarMundo();
 /* historia */
 const SC=[
  {ano:"AÑO 1 · CICLO 1",npc:"PROFE ROSA",look:{hair:"#bdbdbd",skin:"#e8b48a",shirt:"#6400c3",largo:1},
-  lines:["¡Hola, {N}! Bienvenid{o} a Ingeniería Ambiental en la Universidad Continental.","Aquí aprenderás a cuidar el agua, el aire y el suelo… y a ganarte la vida haciéndolo.","Tu ruta empieza hoy. Cada decisión que tomes te llevará a un lugar distinto."],
-  q:"Para empezar, ¿qué te emociona más?",ops:[
-  {t:"💧 Los ríos y las lagunas",p:{agua:2,conservacion:1},m:"¡El agua es vida! En Junín hay cientos de lagunas que cuidar."},
-  {t:"🏙️ Una ciudad limpia y sin basura",p:{residuos:2,consultoria:1},m:"Las ciudades necesitan ingenieros que organicen la basura y el reciclaje."},
-  {t:"🔬 Hacer experimentos",p:{investigacion:2,agua:1},m:"¡Tienes alma de científic{o}! En los laboratorios lo pasarás genial."},
-  {t:"💡 Inventar cosas nuevas",p:{emprendimiento:2,energia:1},m:"Los inventos verdes pueden convertirse en empresas. ¡Ya verás!"}]},
+  lines:["¡Hola, {N}! Imagina que hoy empiezas Ingeniería Ambiental en la Universidad Continental.","Aquí aprenderías a cuidar el agua, el aire y el suelo… y a ganarte la vida haciéndolo.","Tu ruta empezaría hoy. Cada decisión que tomes te llevaría a un lugar distinto."],
+  q:"Para empezar, ¿qué te emocionaría más?",ops:[
+  {t:"💧 Los ríos y las lagunas",p:{agua:2,conservacion:1},m:"¡El agua es vida! En Junín tendrías cientos de lagunas que cuidar."},
+  {t:"🏙️ Una ciudad limpia y sin basura",p:{residuos:2,consultoria:1},m:"Las ciudades te necesitarían para organizar la basura y el reciclaje."},
+  {t:"🔬 Hacer experimentos",p:{investigacion:2,agua:1},m:"¡Tienes alma de científic{o}! En los laboratorios lo pasarías genial."},
+  {t:"💡 Inventar cosas nuevas",p:{emprendimiento:2,energia:1},m:"Tus inventos verdes podrían convertirse en empresas. ¡Ya verás!"}]},
  {ano:"AÑO 1 · CICLO 2",npc:"PROFE CARLOS",look:{hair:"#3b2b20",skin:"#c98e62",shirt:"#2a9d8f",largo:0},
-  lines:["Este es el río Mantaro. Tu primer proyecto del curso empieza aquí.","Tienes que elegir un tema y presentarlo a fin de ciclo."],
-  q:"¿Qué proyecto eliges?",ops:[
-  {t:"🧪 Medir qué tan limpia está el agua del río",p:{agua:2,investigacion:1},m:"Sacaste muestras y encontraste las partes más contaminadas del río. ¡Gran inicio!"},
-  {t:"♻️ Un plan de reciclaje para tu barrio",p:{residuos:2},m:"Tus vecinos ahora separan la basura. ¡Lograste un cambio real!"},
-  {t:"🔧 Un filtro de agua con botellas recicladas",p:{emprendimiento:2,agua:1},m:"Tu filtro funcionó y tus compañeros quieren uno. ¿Será un negocio?"}]},
+  lines:["Este es el río Mantaro. Aquí empezaría tu primer proyecto del curso.","Tendrías que elegir un tema y presentarlo a fin de ciclo."],
+  q:"¿Qué proyecto elegirías?",ops:[
+  {t:"🧪 Medir qué tan limpia está el agua del río",p:{agua:2,investigacion:1},m:"Sacarías muestras y encontrarías las partes más contaminadas del río. ¡Gran inicio!"},
+  {t:"♻️ Un plan de reciclaje para tu barrio",p:{residuos:2},m:"Tus vecinos empezarían a separar la basura. ¡Lograrías un cambio real!"},
+  {t:"🔧 Un filtro de agua con botellas recicladas",p:{emprendimiento:2,agua:1},m:"Tu filtro funcionaría y tus compañeros querrían uno. ¿Sería un negocio?"}]},
  {ano:"AÑO 2 · CICLO 3",npc:"COORDINADORA DE VOLUNTARIADO",look:{hair:"#111111",skin:"#d9a176",shirt:"#e9c46a",largo:1},
-  lines:["¡Hola, {N}! Los voluntariados te dan experiencia y amigos para toda la vida.","Además, se ven geniales en tu currículum."],
-  q:"¿Dónde haces tu voluntariado?",ops:[
-  {t:"🦙 De guardaparque en un área natural protegida",p:{conservacion:3},m:"Viste vicuñas, cóndores y puyas. Ahora quieres proteger estos lugares."},
-  {t:"🧹 Limpiando la ciudad con la municipalidad",p:{residuos:2,fiscal:1},m:"Recogieron toneladas de basura y aprendiste cómo funciona una ciudad."},
-  {t:"🚰 Llevando agua segura a una comunidad",p:{agua:3},m:"Las familias ahora tienen agua limpia. ¡Nunca olvidarás sus sonrisas!"}]},
+  lines:["¡Hola, {N}! Un voluntariado te daría experiencia y amigos para toda la vida.","Además, se vería genial en tu currículum."],
+  q:"¿Dónde harías tu voluntariado?",ops:[
+  {t:"🦙 De guardaparque en un área natural protegida",p:{conservacion:3},m:"Verías vicuñas, cóndores y puyas, y querrías proteger estos lugares."},
+  {t:"🧹 Limpiando la ciudad con la municipalidad",p:{residuos:2,fiscal:1},m:"Recogerían toneladas de basura y aprenderías cómo funciona una ciudad."},
+  {t:"🚰 Llevando agua segura a una comunidad",p:{agua:3},m:"Las familias tendrían agua limpia. ¡Nunca olvidarías sus sonrisas!"}]},
  {ano:"AÑO 2 · CICLO 4",npc:"JURADO DE LA FERIA",look:{hair:"#6b3e26",skin:"#e8b48a",shirt:"#e63946",largo:0},
-  lines:["¡Bienvenid{o} a la Feria de Proyectos de Ingeniería!","Estudiantes de todos los ciclos presentan sus inventos. ¡Algunos ganan premios!"],
-  q:"¿Qué proyecto presenta tu equipo?",ops:[
-  {t:"📡 Un sensor que avisa si el agua está contaminada",p:{emprendimiento:2,investigacion:1},m:"¡Primer lugar! Una empresa quiere conocer tu sensor."},
-  {t:"🛰️ Un mapa de bosques hecho con drones",p:{consultoria:2,conservacion:1},m:"El jurado quedó impresionado con tus mapas. ¡Mención honrosa!"},
-  {t:"🌱 Abono para el comedor de la universidad",p:{residuos:2,investigacion:1},m:"Ahora el comedor convierte sus restos de comida en abono para los jardines."},
-  {t:"☀️ Una cocina que funciona con el sol",p:{energia:3},m:"¡Cocinaste huevos solo con energía solar! Todos querían probar."}]},
+  lines:["¡Bienvenid{o} a la Feria de Proyectos de Ingeniería!","Aquí presentarías tu invento, como estudiantes de todos los ciclos. ¡Algunos ganan premios!"],
+  q:"¿Qué proyecto presentaría tu equipo?",ops:[
+  {t:"📡 Un sensor que avisa si el agua está contaminada",p:{emprendimiento:2,investigacion:1},m:"¡Podrías ganar el primer lugar! Una empresa querría conocer tu sensor."},
+  {t:"🛰️ Un mapa de bosques hecho con drones",p:{consultoria:2,conservacion:1},m:"El jurado quedaría impresionado con tus mapas. ¡Mención honrosa!"},
+  {t:"🌱 Abono para el comedor de la universidad",p:{residuos:2,investigacion:1},m:"El comedor convertiría sus restos de comida en abono para los jardines."},
+  {t:"☀️ Una cocina que funciona con el sol",p:{energia:3},m:"¡Cocinarías huevos solo con energía solar! Todos querrían probar."}]},
  {ano:"AÑO 3 · CICLO 5",npc:"PROFE ANA",look:{hair:"#3a2416",skin:"#f2c09a",shirt:"#2a9d8f",largo:1},
-  lines:["Ya estás en la mitad de la carrera, {N}. ¡Vas muy bien!","Ahora llegan los cursos de especialidad."],
-  q:"¿Cuál es tu curso favorito?",ops:[
-  {t:"💧 Tratamiento de aguas",p:{agua:2},m:"Aprendiste a diseñar plantas que limpian el agua de ciudades enteras."},
-  {t:"📋 Estudios de impacto ambiental",p:{consultoria:2},m:"Ahora sabes estudiar un lugar antes de que se construya una carretera o una mina."},
-  {t:"⚖️ Leyes y fiscalización ambiental",p:{fiscal:2},m:"Conoces las reglas que las empresas deben cumplir para no contaminar."},
-  {t:"☀️ Energías renovables",p:{energia:2},m:"Sol, viento y agua: aprendiste a producir energía sin contaminar."}]},
+  lines:["Ya estarías en la mitad de la carrera, {N}. ¡Irías muy bien!","Ahora llegarían los cursos de especialidad."],
+  q:"¿Cuál sería tu curso favorito?",ops:[
+  {t:"💧 Tratamiento de aguas",p:{agua:2},m:"Aprenderías a diseñar plantas que limpian el agua de ciudades enteras."},
+  {t:"📋 Estudios de impacto ambiental",p:{consultoria:2},m:"Sabrías estudiar un lugar antes de que se construya una carretera o una mina."},
+  {t:"⚖️ Leyes y fiscalización ambiental",p:{fiscal:2},m:"Conocerías las reglas que las empresas deben cumplir para no contaminar."},
+  {t:"☀️ Energías renovables",p:{energia:2},m:"Sol, viento y agua: aprenderías a producir energía sin contaminar."}]},
  {ano:"AÑO 3 · CICLO 6",npc:"ASESOR DE CARRERA",look:{hair:"#111111",skin:"#c98e62",shirt:"#264653",largo:0},
-  lines:["Las certificaciones son cursos cortos que hacen brillar tu perfil.","Las empresas las buscan cuando eligen a quién contratar."],
-  q:"¿Qué certificación sacas?",ops:[
-  {t:"🗺️ Mapas con satélites y GIS",p:{consultoria:1,conservacion:1,investigacion:1},m:"Ahora haces mapas profesionales. ¡Muy pocos saben hacerlo!"},
-  {t:"🏅 ISO 14001: gestión ambiental en empresas",p:{fiscal:2,consultoria:1},m:"Puedes ayudar a cualquier empresa a ordenar su gestión ambiental."},
-  {t:"🦺 Seguridad y salud en el trabajo",p:{fiscal:2},m:"Sabes cuidar a los trabajadores y al ambiente al mismo tiempo."},
-  {t:"🚀 Emprendimiento e innovación",p:{emprendimiento:2},m:"Aprendiste a convertir una idea en un negocio que ayuda al planeta."}]},
+  lines:["Las certificaciones son cursos cortos que harían brillar tu perfil.","Las empresas las buscan cuando eligen a quién contratar."],
+  q:"¿Qué certificación sacarías?",ops:[
+  {t:"🗺️ Mapas con satélites y GIS",p:{consultoria:1,conservacion:1,investigacion:1},m:"Harías mapas profesionales. ¡Muy pocos saben hacerlo!"},
+  {t:"🏅 ISO 14001: gestión ambiental en empresas",p:{fiscal:2,consultoria:1},m:"Podrías ayudar a cualquier empresa a ordenar su gestión ambiental."},
+  {t:"🦺 Seguridad y salud en el trabajo",p:{fiscal:2},m:"Sabrías cuidar a los trabajadores y al ambiente al mismo tiempo."},
+  {t:"🚀 Emprendimiento e innovación",p:{emprendimiento:2},m:"Aprenderías a convertir una idea en un negocio que ayuda al planeta."}]},
  {ano:"AÑO 4 · CICLO 7",npc:"JEFA DE PRÁCTICAS",look:{hair:"#2b1a12",skin:"#d9a176",shirt:"#f4a261",largo:1},
-  lines:["¡Llegó el momento de las prácticas, {N}!","Vas a trabajar en una empresa de verdad. Es tu primer paso al mundo laboral."],
-  q:"¿Dónde haces tus prácticas?",ops:[
-  {t:"⛏️ En el área ambiental de una minera",p:{fiscal:3},m:"Revisaste el agua y el aire de la mina todos los días. ¡Aprendiste muchísimo!"},
-  {t:"🚰 En la empresa de agua potable",p:{agua:3},m:"Ayudaste a operar la planta que da agua limpia a miles de familias."},
-  {t:"📋 En una consultora ambiental",p:{consultoria:3},m:"Participaste en un estudio de impacto ambiental real. ¡Qué experiencia!"},
-  {t:"🏛️ En la municipalidad",p:{residuos:3},m:"Ayudaste a mejorar el recojo de basura de todo el distrito."}]},
+  lines:["¡Llegaría el momento de tus prácticas, {N}!","Trabajarías en una empresa de verdad: tu primer paso al mundo laboral."],
+  q:"¿Dónde harías tus prácticas?",ops:[
+  {t:"⛏️ En el área ambiental de una minera",p:{fiscal:3},m:"Revisarías el agua y el aire de la mina todos los días. ¡Aprenderías muchísimo!"},
+  {t:"🚰 En la empresa de agua potable",p:{agua:3},m:"Ayudarías a operar la planta que da agua limpia a miles de familias."},
+  {t:"📋 En una consultora ambiental",p:{consultoria:3},m:"Participarías en un estudio de impacto ambiental real. ¡Qué experiencia!"},
+  {t:"🏛️ En la municipalidad",p:{residuos:3},m:"Ayudarías a mejorar el recojo de basura de todo el distrito."}]},
  {ano:"AÑO 4 · CICLO 8",npc:"ING. SUPERVISOR",look:{hair:"#bdbdbd",skin:"#c98e62",shirt:"#e9c46a",largo:0},
-  lines:["{N}, mira eso… ¡un tubo está botando agua sucia al río!","Un ingeniero ambiental tiene que saber qué hacer en estos casos."],
-  q:"¿Qué haces?",ops:[
-  {t:"📢 Lo reporto y propongo una solución",p:{fiscal:2,consultoria:1},m:"¡Excelente! Reportaste el problema y tu solución evitó que el río se contamine."},
-  {t:"🧪 Saco muestras para analizarlas",p:{investigacion:2,agua:1},m:"Tus análisis probaron la contaminación. ¡Con datos nadie puede negarlo!"},
-  {t:"🙈 Hago como que no vi nada",p:{},m:"Mmm… un ingeniero ambiental nunca mira para otro lado. ¡Piénsalo otra vez!",otra:1}]},
+  lines:["Imagina, {N}: en tus prácticas ves que un tubo bota agua sucia al río.","Un ingeniero ambiental tiene que saber qué hacer en estos casos."],
+  q:"¿Qué harías?",ops:[
+  {t:"📢 Lo reportaría y propondría una solución",p:{fiscal:2,consultoria:1},m:"¡Excelente! Tu reporte y tu solución evitarían que el río se contamine."},
+  {t:"🧪 Sacaría muestras para analizarlas",p:{investigacion:2,agua:1},m:"Tus análisis probarían la contaminación. ¡Con datos nadie podría negarlo!"},
+  {t:"🙈 Haría como que no vi nada",p:{},m:"Mmm… un ingeniero ambiental nunca mira para otro lado. ¡Piénsalo otra vez!",otra:1}]},
  {ano:"AÑO 5 · CICLO 9",npc:"ASESORA DE TESIS",look:{hair:"#6b3e26",skin:"#e8b48a",shirt:"#7b2cbf",largo:1},
-  lines:["¡Último año, {N}! Es hora de tu tesis.","Elige un tema que te apasione: puede ser el inicio de tu futuro."],
-  q:"¿De qué será tu tesis?",ops:[
-  {t:"🌿 Limpiar agua con plantas y bacterias",p:{agua:3,investigacion:2},m:"Tu sistema limpió el agua de una quebrada. ¡Hasta lo publicaron en una revista!"},
-  {t:"♻️ Convertir basura en abono o energía",p:{residuos:3,energia:2},m:"Demostraste que la basura puede ser un recurso valioso."},
-  {t:"🛰️ Medir la contaminación con satélites",p:{consultoria:2,conservacion:2,investigacion:1},m:"Tus mapas mostraron qué zonas necesitan protección."},
-  {t:"🚀 Convertir mi invento en una empresa",p:{emprendimiento:4},m:"Tu tesis fue el plan de negocio de tu propia empresa. ¡Ya tienes clientes!"}]},
+  lines:["¡Último año, {N}! Sería la hora de tu tesis.","Elegirías un tema que te apasione: podría ser el inicio de tu futuro."],
+  q:"¿De qué sería tu tesis?",ops:[
+  {t:"🌿 Limpiar agua con plantas y bacterias",p:{agua:3,investigacion:2},m:"Tu sistema limpiaría el agua de una quebrada. ¡Hasta podrían publicarlo en una revista!"},
+  {t:"♻️ Convertir basura en abono o energía",p:{residuos:3,energia:2},m:"Demostrarías que la basura puede ser un recurso valioso."},
+  {t:"🛰️ Medir la contaminación con satélites",p:{consultoria:2,conservacion:2,investigacion:1},m:"Tus mapas mostrarían qué zonas necesitan protección."},
+  {t:"🚀 Convertir mi invento en una empresa",p:{emprendimiento:4},m:"Tu tesis sería el plan de negocio de tu propia empresa. ¡Tendrías tus primeros clientes!"}]},
  {ano:"AÑO 5 · CICLO 10",npc:"DIRECTORA DE CARRERA",look:{hair:"#111111",skin:"#f2c09a",shirt:"#6400c3",largo:1},
-  lines:["{N}… ¡lo lograste! Hoy te gradúas de Ingeniería Ambiental.","Tu familia está en el público. ¡Qué orgullo!"],
-  q:"Antes de recibir tu diploma, ¿cuál es tu gran sueño?",ops:[
-  {t:"🏔️ Cuidar mi región, Junín",p:{conservacion:1,agua:1,residuos:1},m:"Tu región necesita gente como tú. ¡Vas a hacer la diferencia!"},
-  {t:"🌎 Estudiar una maestría en otro país",p:{investigacion:2},m:"Con buenas notas e investigación, una beca puede llevarte lejos."},
+  lines:["{N}… ¡lo lograrías! Este sería el día de tu graduación en Ingeniería Ambiental.","Tu familia estaría en el público. ¡Qué orgullo!"],
+  q:"Antes de recibir tu diploma, ¿cuál sería tu gran sueño?",ops:[
+  {t:"🏔️ Cuidar mi región, Junín",p:{conservacion:1,agua:1,residuos:1},m:"Tu región necesitaría gente como tú. ¡Harías la diferencia!"},
+  {t:"🌎 Estudiar una maestría en otro país",p:{investigacion:2},m:"Con buenas notas e investigación, una beca podría llevarte lejos."},
   {t:"💼 Tener mi propia empresa",p:{emprendimiento:2},m:"Cada gran empresa empezó con un sueño como el tuyo."},
-  {t:"⚡ Llevar energía limpia a todos",p:{energia:2},m:"El futuro es renovable, y tú serás parte de él."}]}];
+  {t:"⚡ Llevar energía limpia a todos",p:{energia:2},m:"El futuro es renovable, y tú serías parte de él."}]}];
 const FIN={
  agua:{n:"Agua",ico:"💧",en:"en la planta de agua potable de tu ciudad",que:"Diseñarás y cuidarás la planta que da agua limpia a miles de familias."},
  residuos:{n:"Residuos",ico:"♻️",en:"en la municipalidad, a cargo del reciclaje de toda la ciudad",que:"Organizarás el recojo de basura y convertirás los residuos en recursos."},
@@ -802,8 +802,8 @@ async function jugar(){const t=++tok;pts={};elegidas=[];px=12;target=12;walking=
     for(const l of s.lines)await decir(s.npc,l,t);
     let op;do{op=await elegir(s.q,s.ops,t);await decir(s.npc,op.m,t);}while(op.otra);
     Object.entries(op.p).forEach(([k,v])=>pts[k]=(pts[k]||0)+v);elegidas.push(op);pintarMed();}
-  await decir("DIRECTORA DE CARRERA","Recibe tu diploma, ingenier{o} {N}. ¡Felicidades!",t);
-  await decir("✨ TU FUTURO","Ahora imagina cómo será tu vida dentro de cinco años…",t);
+  await decir("DIRECTORA DE CARRERA","Así recibirías tu diploma, ingenier{o} {N}. ¡Felicidades!",t);
+  await decir("✨ TU FUTURO","Ahora imagina cómo sería tu vida dentro de cinco años…",t);
   if(t===tok)final();}
 /* final y diploma */
 function mejor(){const tarde={};elegidas.slice(6).forEach(o=>Object.entries(o.p).forEach(([k,v])=>tarde[k]=(tarde[k]||0)+v));
@@ -863,5 +863,12 @@ if(location.hash==="#aventura")abrirAv();
  sc.addEventListener("click",e=>{const b=e.target.closest("button");if(b)ver(b.dataset.s,true);});
  document.addEventListener("click",e=>{const b=e.target.closest("[data-ver]");if(!b)return;ver(b.dataset.ver,false);const c=document.getElementById("consejos");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});});
  ver(new URLSearchParams(location.search).get("sector")||"agua",false);}}
+
+{const T=["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khhsssshhk.",".kssssssssk.",".kskssssksk.",".kssssssssk.","..kssssssk..","...kkkkkk...","..kcccccck..",".kcccccccck.",".ksccccccsk.","..kcccccck.."],L=["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khhsssshhk.",".khsssssshk.",".khksssskhk.",".khsssssshk.",".khhsssshhk.",".khkkkkkkhk.","..kcccccck..",".kcccccccck.",".ksccccccsk.","..kcccccck.."];
+ document.querySelectorAll("canvas[data-px]").forEach(cv=>{let a;try{a=JSON.parse(cv.dataset.px);}catch(e){return;}const g=cv.getContext("2d"),P={k:"#1b1b2f",h:a.hair,s:a.skin,c:a.shirt};
+  (a.largo?L:T).forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(P[ch]){g.fillStyle=P[ch];g.fillRect(i,j,1,1);}}});
+  if(a.extra==="casco"){g.fillStyle="#f4c430";g.fillRect(2,0,8,2);g.fillRect(1,2,10,1);}
+  if(a.extra==="sombrero"){g.fillStyle="#8a6a3e";g.fillRect(3,0,6,2);g.fillRect(0,2,12,1);}
+  if(a.extra==="lentes"){g.fillStyle="#1b1b2f";g.fillRect(2,5,3,1);g.fillRect(7,5,3,1);g.fillRect(5,5,2,1);}});}
 
 }

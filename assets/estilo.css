@@ -808,6 +808,11 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 .mc-marca{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:#ffffffe6;color:var(--soft);font-size:11.5px;font-weight:700}
 .mc-cara{width:58px;height:58px;border-radius:50%;margin:-29px 0 0 16px;position:relative;z-index:1;border:3px solid #fff;background:var(--uc);display:grid;place-items:center;font-size:27px;overflow:hidden;box-shadow:0 4px 12px #0002}
 .mc-cara img{width:100%;height:100%;object-fit:cover}
+.mc-cara canvas{width:44px;height:48px;image-rendering:pixelated;margin-top:8px}
+.mentor .av canvas{width:40px;height:44px;image-rendering:pixelated;margin-top:8px}
+.mentor .av{overflow:hidden}
+.mc-prom{margin:0;font-size:13px;color:var(--soft)}
+.mc-aviso{margin:-12px 0 20px;font-size:13px;color:var(--soft)}
 .mc-in{padding:8px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .mc-in h3{margin:0;font-size:17.5px;line-height:1.25}
 .mc-rol{margin:0;color:var(--uc);font-weight:700;font-size:14.5px}
