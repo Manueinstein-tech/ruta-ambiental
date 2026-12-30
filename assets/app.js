@@ -643,4 +643,213 @@ if(FERIA){let ocio;const re=()=>{clearTimeout(ocio);ocio=setTimeout(()=>{cerrar(
 pintarMarcador();
 }}
 
+/* ---------- aventura pixelada: Tu ruta en la carrera ---------- */
+{const AV=document.getElementById("aventura");if(AV){
+const W=320,H=180,WW=1340,SX=i=>80+i*124,py=x=>120+Math.round(7*Math.sin(x/70));
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+const AVAS=[{hair:"#2b1a12",skin:"#e8b48a",shirt:"#2a9d8f",largo:0},{hair:"#3a2416",skin:"#f2c09a",shirt:"#e76f51",largo:1},{hair:"#111111",skin:"#c98e62",shirt:"#f4a261",largo:0},{hair:"#6b3e26",skin:"#d9a176",shirt:"#7b2cbf",largo:1}];
+const CORTO=["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khhsssshhk.",".kssssssssk.",".kskssssksk.",".kssssssssk.","..kssssssk..","...kkkkkk...","..kcccccck..",".kcccccccck.",".ksccccccsk.","..kcccccck..","..kppppppk.."];
+const LARGO=["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khhsssshhk.",".khsssssshk.",".khksssskhk.",".khsssssshk.",".khhsssshhk.",".khkkkkkkhk.","..kcccccck..",".kcccccccck.",".ksccccccsk.","..kcccccck..","..kppppppk.."];
+const PIES=[["..kpk..kpk..","..kbk..kbk.."],["...kpkkpk...","...kbkkbk..."]];
+const BIRRETE=["kkkkkkkkkkkk","..kkkkkkkk..","...kk..y...."];
+function sprite(c,x,y,a,f,s=1,gorro=false){const P={k:"#1b1b2f",h:a.hair,s:a.skin,c:a.shirt,p:"#2d3a6b",b:"#3b2b20",y:"#f4c430"};
+  const filas=(a.largo?LARGO:CORTO).concat(PIES[f%2]);
+  filas.forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(ch!=="."&&P[ch])R(c,x+i*s,y+j*s,s,s,P[ch]);}});
+  if(gorro)BIRRETE.forEach((r,j)=>{for(let i=0;i<12;i++){const ch=r[i];if(ch!=="."&&P[ch])R(c,x+i*s,y+(j-2)*s,s,s,P[ch]);}});}
+/* mundo */
+const mundo=document.createElement("canvas");mundo.width=WW;mundo.height=H;const w=mundo.getContext("2d");
+function edif(x,y,ww,hh,pared,techo){R(w,x,y,ww,hh,pared);R(w,x-2,y-5,ww+4,5,techo);R(w,x-2,y-6,ww+4,1,"#1b1b2f");R(w,x,y+hh,ww,1,"#1b1b2f");
+  for(let i=x+4;i<x+ww-6;i+=9)for(let j=y+4;j<y+hh-11;j+=9){R(w,i,j,5,5,"#8fd3f4");R(w,i,j,5,1,"#5ba8cf");}R(w,x+ww/2-3,y+hh-9,6,9,"#7a4a24");}
+function arbol(x,y){R(w,x+3,y+8,2,6,"#7a4a24");R(w,x,y,8,8,"#2f8f46");R(w,x+1,y-2,6,2,"#2f8f46");R(w,x+1,y+1,2,2,"#45a85a");}
+function ovalo(x,y,rx,ry,col,borde){for(let j=0;j<ry*2;j++){const t=(j-ry+.5)/ry,half=Math.round(rx*Math.sqrt(Math.max(0,1-t*t)));R(w,x-half,y-ry+j,half*2,1,j<2&&borde?borde:col);}}
+function carpa(x,y,col){for(let j=0;j<12;j++)for(let k=0;k<(j+1)*2;k++)R(w,x+12-j-1+k,y+j,1,1,Math.floor(k/3)%2?col:"#fff");R(w,x+1,y+12,22,10,col);R(w,x+8,y+14,8,8,"#fff3d6");}
+function pintarMundo(){
+  ["#8fd3f4","#9bd8f5","#a8ddf6","#b6e3f7","#c4e9f8"].forEach((col,i)=>R(w,0,i*10,WW,10,col));
+  for(let i=0;i<16;i++){const x=rnd()*WW,y=6+rnd()*16;R(w,x,y,18,4,"#fff");R(w,x+4,y-3,10,3,"#fff");}
+  for(let x=0;x<WW;x++){const m=Math.round(34+10*Math.sin(x/47)+6*Math.sin(x/19+1));R(w,x,m,1,62-m,"#9b8fb3");if(m<31)R(w,x,m,1,31-m+1,"#ffffff");}
+  for(let x=0;x<WW;x++){const m=Math.round(52+4*Math.sin(x/31+2));R(w,x,m,1,64-m,"#6aa85a");}
+  R(w,0,62,WW,H-62,"#7cc26a");
+  for(let i=0;i<1000;i++){const x=rnd()*WW,y=64+rnd()*116;R(w,x,y,2,1,"#69b15a");R(w,x+1,y-1,1,1,"#69b15a");}
+  for(let i=0;i<140;i++)R(w,rnd()*WW,132+rnd()*46,1,1,["#f4e04d","#ffffff","#e76f51"][i%3]);
+  /* 0 campus */ let x=SX(0)-40;edif(x,70,58,32,"#f1ecf8","#6400c3");R(w,x+62,56,1,46,"#555");R(w,x+63,56,10,6,"#6400c3");arbol(x-14,86);
+  /* 1 río */ const xr=SX(1)-22;for(let y=62;y<H;y++){const ox=Math.round(3*Math.sin(y/9));R(w,xr+ox,y,16,1,"#4aa3df");if(rnd()<.35)R(w,xr+ox+3+rnd()*9,y,3,1,"#8fd3f4");}arbol(xr-20,76);arbol(xr+26,70);
+  /* 2 laguna */ x=SX(2)-30;ovalo(x,86,26,9,"#4aa3df","#8fd3f4");arbol(x+30,78);arbol(x+40,86);for(const px of [x-34,x-26]){R(w,px,84,2,20,"#c9b458");R(w,px-2,100,6,4,"#5f9e3a");}
+  /* 3 feria */ x=SX(3)-50;carpa(x,80,"#e63946");carpa(x+28,76,"#f4a261");carpa(x+56,80,"#7b2cbf");for(let i=0;i<84;i+=6)R(w,x+i,72+(i%12?1:0),3,3,["#e63946","#f4c430","#2a9d8f"][i/6%3]);
+  /* 4 laboratorio */ x=SX(4)-38;edif(x,72,50,30,"#e9eef2","#2a9d8f");R(w,x+22,50,6,8,"#dff3ff");for(let j=0;j<10;j++)R(w,x+25-2-j,58+j,4+j*2,1,j>4?"#52d17a":"#dff3ff");
+  /* 5 certificación */ x=SX(5)-36;edif(x,74,44,28,"#fff3d6","#e9c46a");R(w,x+50,70,3,10,"#e63946");R(w,x+55,70,3,10,"#e63946");ovalo(x+54,66,6,6,"#f4c430");R(w,x+52,64,4,4,"#fff3a0");
+  /* 6 prácticas */ x=SX(6)-46;for(const tx of [x,x+22]){R(w,tx,80,18,22,"#9aa3ad");R(w,tx,78,18,3,"#c0c7cd");R(w,tx+2,86,14,1,"#7d848a");}R(w,x+44,72,24,30,"#b0b7bd");R(w,x+58,54,5,18,"#7d848a");R(w,x+56,48,8,4,"#e1e4e8");R(w,x+62,42,8,4,"#eef0f2");R(w,x+48,80,5,5,"#8fd3f4");
+  /* 7 tubo */ x=SX(7)-48;R(w,x,94,32,6,"#6c757d");R(w,x,94,32,1,"#adb5bd");R(w,x+10,93,3,8,"#495057");R(w,x+30,92,4,10,"#495057");ovalo(x+42,104,14,4,"#8b6a3f");R(w,x+34,97,2,6,"#8b6a3f");R(w,x+10,80,2,13,"#7a4a24");R(w,x+5,71,12,10,"#e63946");R(w,x+10,72,2,5,"#fff");R(w,x+10,78,2,1,"#fff");
+  /* 8 biblioteca */ x=SX(8)-40;for(let j=0;j<9;j++)R(w,x+27-j*3,64+j,j*6,1,"#d9c49a");R(w,x,73,54,29,"#efe2c4");for(let i=0;i<5;i++)R(w,x+5+i*11,76,4,24,"#ffffff");R(w,x-2,102,58,2,"#cbb88f");
+  /* 9 graduación */ x=SX(9)-48;R(w,x,92,72,10,"#6400c3");R(w,x,90,72,2,"#8b3df0");R(w,x+4,60,4,32,"#f4c430");R(w,x+64,60,4,32,"#f4c430");R(w,x+4,58,64,4,"#f4c430");R(w,x+14,64,44,8,"#ffffff");R(w,x+31,52,10,2,"#111");R(w,x+33,54,6,2,"#111");for(let i=0;i<40;i++)R(w,x+rnd()*72,46+rnd()*40,1,2,["#e63946","#f4c430","#2a9d8f","#fff"][i%4]);
+  for(let i=0;i<10;i++)arbol(SX(i)+48,68+(i%2)*8);
+  for(let x=0;x<WW;x++){const y=py(x);R(w,x,y-7,1,14,"#e3c48a");R(w,x,y-8,1,1,"#c9a96a");R(w,x,y+7,1,1,"#c9a96a");if(rnd()<.08)R(w,x,y-4+rnd()*8,1,1,"#cfae72");}
+  for(let i=-4;i<24;i+=3){const bx=xr+i;R(w,bx,py(bx)-9,2,18,"#a0703c");R(w,bx+2,py(bx)-9,1,18,"#7a4a24");}
+}
+pintarMundo();
+/* historia */
+const SC=[
+ {ano:"AÑO 1 · CICLO 1",npc:"PROFE ROSA",look:{hair:"#bdbdbd",skin:"#e8b48a",shirt:"#6400c3",largo:1},
+  lines:["¡Hola, {N}! Bienvenid{o} a Ingeniería Ambiental en la Universidad Continental.","Aquí aprenderás a cuidar el agua, el aire y el suelo… y a ganarte la vida haciéndolo.","Tu ruta empieza hoy. Cada decisión que tomes te llevará a un lugar distinto."],
+  q:"Para empezar, ¿qué te emociona más?",ops:[
+  {t:"💧 Los ríos y las lagunas",p:{agua:2,conservacion:1},m:"¡El agua es vida! En Junín hay cientos de lagunas que cuidar."},
+  {t:"🏙️ Una ciudad limpia y sin basura",p:{residuos:2,consultoria:1},m:"Las ciudades necesitan ingenieros que organicen la basura y el reciclaje."},
+  {t:"🔬 Hacer experimentos",p:{investigacion:2,agua:1},m:"¡Tienes alma de científic{o}! En los laboratorios lo pasarás genial."},
+  {t:"💡 Inventar cosas nuevas",p:{emprendimiento:2,energia:1},m:"Los inventos verdes pueden convertirse en empresas. ¡Ya verás!"}]},
+ {ano:"AÑO 1 · CICLO 2",npc:"PROFE CARLOS",look:{hair:"#3b2b20",skin:"#c98e62",shirt:"#2a9d8f",largo:0},
+  lines:["Este es el río Mantaro. Tu primer proyecto del curso empieza aquí.","Tienes que elegir un tema y presentarlo a fin de ciclo."],
+  q:"¿Qué proyecto eliges?",ops:[
+  {t:"🧪 Medir qué tan limpia está el agua del río",p:{agua:2,investigacion:1},m:"Sacaste muestras y encontraste las partes más contaminadas del río. ¡Gran inicio!"},
+  {t:"♻️ Un plan de reciclaje para tu barrio",p:{residuos:2},m:"Tus vecinos ahora separan la basura. ¡Lograste un cambio real!"},
+  {t:"🔧 Un filtro de agua con botellas recicladas",p:{emprendimiento:2,agua:1},m:"Tu filtro funcionó y tus compañeros quieren uno. ¿Será un negocio?"}]},
+ {ano:"AÑO 2 · CICLO 3",npc:"COORDINADORA DE VOLUNTARIADO",look:{hair:"#111111",skin:"#d9a176",shirt:"#e9c46a",largo:1},
+  lines:["¡Hola, {N}! Los voluntariados te dan experiencia y amigos para toda la vida.","Además, se ven geniales en tu currículum."],
+  q:"¿Dónde haces tu voluntariado?",ops:[
+  {t:"🦙 De guardaparque en un área natural protegida",p:{conservacion:3},m:"Viste vicuñas, cóndores y puyas. Ahora quieres proteger estos lugares."},
+  {t:"🧹 Limpiando la ciudad con la municipalidad",p:{residuos:2,fiscal:1},m:"Recogieron toneladas de basura y aprendiste cómo funciona una ciudad."},
+  {t:"🚰 Llevando agua segura a una comunidad",p:{agua:3},m:"Las familias ahora tienen agua limpia. ¡Nunca olvidarás sus sonrisas!"}]},
+ {ano:"AÑO 2 · CICLO 4",npc:"JURADO DE LA FERIA",look:{hair:"#6b3e26",skin:"#e8b48a",shirt:"#e63946",largo:0},
+  lines:["¡Bienvenid{o} a la Feria de Proyectos de Ingeniería!","Estudiantes de todos los ciclos presentan sus inventos. ¡Algunos ganan premios!"],
+  q:"¿Qué proyecto presenta tu equipo?",ops:[
+  {t:"📡 Un sensor que avisa si el agua está contaminada",p:{emprendimiento:2,investigacion:1},m:"¡Primer lugar! Una empresa quiere conocer tu sensor."},
+  {t:"🛰️ Un mapa de bosques hecho con drones",p:{consultoria:2,conservacion:1},m:"El jurado quedó impresionado con tus mapas. ¡Mención honrosa!"},
+  {t:"🌱 Abono para el comedor de la universidad",p:{residuos:2,investigacion:1},m:"Ahora el comedor convierte sus restos de comida en abono para los jardines."},
+  {t:"☀️ Una cocina que funciona con el sol",p:{energia:3},m:"¡Cocinaste huevos solo con energía solar! Todos querían probar."}]},
+ {ano:"AÑO 3 · CICLO 5",npc:"PROFE ANA",look:{hair:"#3a2416",skin:"#f2c09a",shirt:"#2a9d8f",largo:1},
+  lines:["Ya estás en la mitad de la carrera, {N}. ¡Vas muy bien!","Ahora llegan los cursos de especialidad."],
+  q:"¿Cuál es tu curso favorito?",ops:[
+  {t:"💧 Tratamiento de aguas",p:{agua:2},m:"Aprendiste a diseñar plantas que limpian el agua de ciudades enteras."},
+  {t:"📋 Estudios de impacto ambiental",p:{consultoria:2},m:"Ahora sabes estudiar un lugar antes de que se construya una carretera o una mina."},
+  {t:"⚖️ Leyes y fiscalización ambiental",p:{fiscal:2},m:"Conoces las reglas que las empresas deben cumplir para no contaminar."},
+  {t:"☀️ Energías renovables",p:{energia:2},m:"Sol, viento y agua: aprendiste a producir energía sin contaminar."}]},
+ {ano:"AÑO 3 · CICLO 6",npc:"ASESOR DE CARRERA",look:{hair:"#111111",skin:"#c98e62",shirt:"#264653",largo:0},
+  lines:["Las certificaciones son cursos cortos que hacen brillar tu perfil.","Las empresas las buscan cuando eligen a quién contratar."],
+  q:"¿Qué certificación sacas?",ops:[
+  {t:"🗺️ Mapas con satélites y GIS",p:{consultoria:1,conservacion:1,investigacion:1},m:"Ahora haces mapas profesionales. ¡Muy pocos saben hacerlo!"},
+  {t:"🏅 ISO 14001: gestión ambiental en empresas",p:{fiscal:2,consultoria:1},m:"Puedes ayudar a cualquier empresa a ordenar su gestión ambiental."},
+  {t:"🦺 Seguridad y salud en el trabajo",p:{fiscal:2},m:"Sabes cuidar a los trabajadores y al ambiente al mismo tiempo."},
+  {t:"🚀 Emprendimiento e innovación",p:{emprendimiento:2},m:"Aprendiste a convertir una idea en un negocio que ayuda al planeta."}]},
+ {ano:"AÑO 4 · CICLO 7",npc:"JEFA DE PRÁCTICAS",look:{hair:"#2b1a12",skin:"#d9a176",shirt:"#f4a261",largo:1},
+  lines:["¡Llegó el momento de las prácticas, {N}!","Vas a trabajar en una empresa de verdad. Es tu primer paso al mundo laboral."],
+  q:"¿Dónde haces tus prácticas?",ops:[
+  {t:"⛏️ En el área ambiental de una minera",p:{fiscal:3},m:"Revisaste el agua y el aire de la mina todos los días. ¡Aprendiste muchísimo!"},
+  {t:"🚰 En la empresa de agua potable",p:{agua:3},m:"Ayudaste a operar la planta que da agua limpia a miles de familias."},
+  {t:"📋 En una consultora ambiental",p:{consultoria:3},m:"Participaste en un estudio de impacto ambiental real. ¡Qué experiencia!"},
+  {t:"🏛️ En la municipalidad",p:{residuos:3},m:"Ayudaste a mejorar el recojo de basura de todo el distrito."}]},
+ {ano:"AÑO 4 · CICLO 8",npc:"ING. SUPERVISOR",look:{hair:"#bdbdbd",skin:"#c98e62",shirt:"#e9c46a",largo:0},
+  lines:["{N}, mira eso… ¡un tubo está botando agua sucia al río!","Un ingeniero ambiental tiene que saber qué hacer en estos casos."],
+  q:"¿Qué haces?",ops:[
+  {t:"📢 Lo reporto y propongo una solución",p:{fiscal:2,consultoria:1},m:"¡Excelente! Reportaste el problema y tu solución evitó que el río se contamine."},
+  {t:"🧪 Saco muestras para analizarlas",p:{investigacion:2,agua:1},m:"Tus análisis probaron la contaminación. ¡Con datos nadie puede negarlo!"},
+  {t:"🙈 Hago como que no vi nada",p:{},m:"Mmm… un ingeniero ambiental nunca mira para otro lado. ¡Piénsalo otra vez!",otra:1}]},
+ {ano:"AÑO 5 · CICLO 9",npc:"ASESORA DE TESIS",look:{hair:"#6b3e26",skin:"#e8b48a",shirt:"#7b2cbf",largo:1},
+  lines:["¡Último año, {N}! Es hora de tu tesis.","Elige un tema que te apasione: puede ser el inicio de tu futuro."],
+  q:"¿De qué será tu tesis?",ops:[
+  {t:"🌿 Limpiar agua con plantas y bacterias",p:{agua:3,investigacion:2},m:"Tu sistema limpió el agua de una quebrada. ¡Hasta lo publicaron en una revista!"},
+  {t:"♻️ Convertir basura en abono o energía",p:{residuos:3,energia:2},m:"Demostraste que la basura puede ser un recurso valioso."},
+  {t:"🛰️ Medir la contaminación con satélites",p:{consultoria:2,conservacion:2,investigacion:1},m:"Tus mapas mostraron qué zonas necesitan protección."},
+  {t:"🚀 Convertir mi invento en una empresa",p:{emprendimiento:4},m:"Tu tesis fue el plan de negocio de tu propia empresa. ¡Ya tienes clientes!"}]},
+ {ano:"AÑO 5 · CICLO 10",npc:"DIRECTORA DE CARRERA",look:{hair:"#111111",skin:"#f2c09a",shirt:"#6400c3",largo:1},
+  lines:["{N}… ¡lo lograste! Hoy te gradúas de Ingeniería Ambiental.","Tu familia está en el público. ¡Qué orgullo!"],
+  q:"Antes de recibir tu diploma, ¿cuál es tu gran sueño?",ops:[
+  {t:"🏔️ Cuidar mi región, Junín",p:{conservacion:1,agua:1,residuos:1},m:"Tu región necesita gente como tú. ¡Vas a hacer la diferencia!"},
+  {t:"🌎 Estudiar una maestría en otro país",p:{investigacion:2},m:"Con buenas notas e investigación, una beca puede llevarte lejos."},
+  {t:"💼 Tener mi propia empresa",p:{emprendimiento:2},m:"Cada gran empresa empezó con un sueño como el tuyo."},
+  {t:"⚡ Llevar energía limpia a todos",p:{energia:2},m:"El futuro es renovable, y tú serás parte de él."}]}];
+const FIN={
+ agua:{n:"Agua",ico:"💧",en:"en la planta de agua potable de tu ciudad",que:"Diseñas y cuidas la planta que da agua limpia a miles de familias."},
+ residuos:{n:"Residuos",ico:"♻️",en:"en la municipalidad, a cargo del reciclaje de toda la ciudad",que:"Organizas el recojo de basura y conviertes los residuos en recursos."},
+ fiscal:{n:"Minería y control",ico:"⛏️",en:"en una empresa minera, cuidando que no contamine ríos ni suelos",que:"Revisas el agua, el aire y el suelo para que la mina cumpla las reglas."},
+ consultoria:{n:"Consultoría",ico:"📋",en:"en una consultora, haciendo estudios de impacto ambiental",que:"Estudias cada lugar antes de que se construya una carretera, una mina o una represa."},
+ conservacion:{n:"Conservación",ico:"🦙",en:"en un área natural protegida, cuidando lagunas, bosques y animales",que:"Proteges la naturaleza y enseñas a los visitantes a cuidarla."},
+ investigacion:{n:"Investigación",ico:"🔬",en:"en un laboratorio de investigación",que:"Descubres nuevas formas de limpiar el agua, el aire y el suelo."},
+ emprendimiento:{n:"Emprendimiento",ico:"🚀",en:"en tu propia empresa ambiental",que:"Tu invento ayuda al planeta y da trabajo a otras personas."},
+ energia:{n:"Energía limpia",ico:"☀️",en:"en una empresa de energía solar",que:"Llevas electricidad limpia a comunidades que antes no tenían luz."}};
+/* estado y dibujo */
+const cv=$("avCv"),cx=cv.getContext("2d");
+let NOM="",G="o",ava=0,px=12,target=12,walking=false,onArrive=null,frame=0,tick=0,npcIdx=0,hablando=false,looping=false,tok=0,pts={},elegidas=[];
+function dibujar(c,cam){c.drawImage(mundo,cam,0,W,H,0,0,W,H);
+  SC.forEach((s,i)=>{const nx=SX(i)+16;if(nx-cam>-20&&nx-cam<W+20)sprite(c,nx-cam-6,py(nx)-14,s.look,0);});}
+function draw(){const cam=Math.max(0,Math.min(WW-W,Math.round(px-110)));dibujar(cx,cam);
+  if(hablando){const nx=SX(npcIdx)+16-cam,ny=py(SX(npcIdx)+16)-26;R(cx,nx-4,ny,9,9,"#ffffff");R(cx,nx-4,ny,9,1,"#1b1b2f");R(cx,nx-4,ny+8,9,1,"#1b1b2f");R(cx,nx-5,ny+1,1,7,"#1b1b2f");R(cx,nx+5,ny+1,1,7,"#1b1b2f");R(cx,nx,ny+2,1,3,"#e63946");R(cx,nx,ny+6,1,1,"#e63946");}
+  const bob=walking&&frame%2?1:0;sprite(cx,Math.round(px-cam)-6,py(Math.round(px))-14-bob,AVAS[ava],walking?frame:0);}
+function loop(){tick++;if(walking){const d=target-px;if(Math.abs(d)<=1.4){px=target;walking=false;const f=onArrive;onArrive=null;f&&f();}else{px+=Math.sign(d)*1.4;if(tick%7===0)frame++;}}
+  draw();if(AV.classList.contains("abierta")&&!$("avJuego").hidden)requestAnimationFrame(loop);else looping=false;}
+const arrancar=()=>{if(!looping){looping=true;requestAnimationFrame(loop);}};
+/* diálogos */
+const DLG=$("avDlg"),TXT=$("avTxt"),QUIEN=$("avQuien"),OPS=$("avOps");
+let avanzar=null,typing=null,tecla=null;
+const fmt=s=>s.split("{N}").join(NOM).split("{o}").join(G);
+function decir(quien,texto,t){return new Promise(res=>{QUIEN.textContent=quien;OPS.innerHTML="";DLG.classList.remove("espera");const full=fmt(texto);let i=0;TXT.textContent="";clearInterval(typing);
+  typing=setInterval(()=>{i++;TXT.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typing);typing=null;DLG.classList.add("espera");}},20);
+  avanzar=()=>{if(typing){clearInterval(typing);typing=null;TXT.textContent=full;DLG.classList.add("espera");return;}avanzar=null;if(t===tok)res();};});}
+function elegir(q,ops,t){return new Promise(res=>{QUIEN.textContent=NOM.toUpperCase();TXT.textContent=fmt(q);DLG.classList.remove("espera");avanzar=null;let sel=0;
+  OPS.innerHTML=ops.map((o,i)=>`<button type="button" data-i="${i}">${esc(fmt(o.t))}</button>`).join("");
+  const pintar=()=>OPS.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("sel",i===sel));pintar();
+  const fin=i=>{tecla=null;OPS.onclick=OPS.onmouseover=null;OPS.innerHTML="";if(t===tok)res(ops[i]);};
+  tecla=k=>{if(k==="ArrowDown"){sel=(sel+1)%ops.length;pintar();}else if(k==="ArrowUp"){sel=(sel+ops.length-1)%ops.length;pintar();}else if(k==="Enter"||k===" ")fin(sel);};
+  OPS.onclick=e=>{const b=e.target.closest("button");if(b)fin(+b.dataset.i);};
+  OPS.onmouseover=e=>{const b=e.target.closest("button");if(b){sel=+b.dataset.i;pintar();}};});}
+const caminar=(x,t)=>new Promise(res=>{target=x;walking=true;onArrive=()=>{if(t===tok)res();};});
+DLG.addEventListener("click",e=>{if(!e.target.closest("#avOps button")&&avanzar)avanzar();});
+cv.addEventListener("click",()=>avanzar&&avanzar());
+document.addEventListener("keydown",e=>{if(!AV.classList.contains("abierta"))return;if(e.key==="Escape"){cerrarAv();return;}
+  if($("avJuego").hidden)return;if(tecla&&["ArrowDown","ArrowUp","Enter"," "].includes(e.key)){e.preventDefault();tecla(e.key);}else if((e.key==="Enter"||e.key===" ")&&avanzar){e.preventDefault();avanzar();}});
+function pintarMed(){$("avMed").innerHTML=elegidas.map(o=>`<span title="${esc(fmt(o.t))}">${o.t.split(" ")[0]}</span>`).join("")+Array.from({length:SC.length-elegidas.length},()=>"<i></i>").join("");}
+async function jugar(){const t=++tok;pts={};elegidas=[];px=12;target=12;walking=false;pintarMed();
+  for(let i=0;i<SC.length;i++){const s=SC[i];$("avAno").textContent=s.ano;npcIdx=i;hablando=false;QUIEN.textContent="";TXT.textContent="Caminando…";OPS.innerHTML="";DLG.classList.remove("espera");
+    await caminar(SX(i)-6,t);hablando=true;
+    for(const l of s.lines)await decir(s.npc,l,t);
+    let op;do{op=await elegir(s.q,s.ops,t);await decir(s.npc,op.m,t);}while(op.otra);
+    Object.entries(op.p).forEach(([k,v])=>pts[k]=(pts[k]||0)+v);elegidas.push(op);pintarMed();}
+  await decir("DIRECTORA DE CARRERA","Recibe tu diploma, ingenier{o} {N}. ¡Felicidades!",t);
+  if(t===tok)final();}
+/* final y diploma */
+function mejor(){const tarde={};elegidas.slice(6).forEach(o=>Object.entries(o.p).forEach(([k,v])=>tarde[k]=(tarde[k]||0)+v));
+  return Object.keys(FIN).sort((a,b)=>(pts[b]||0)-(pts[a]||0)||(tarde[b]||0)-(tarde[a]||0))[0];}
+function partir(g,txt,max){const ps=txt.split(" "),ls=[];let l="";ps.forEach(p=>{const t=l?l+" "+p:p;if(g.measureText(t).width>max&&l){ls.push(l);l=p;}else l=t;});if(l)ls.push(l);return ls;}
+async function diploma(k){const d=$("avDip"),g=d.getContext("2d"),f=FIN[k];g.imageSmoothingEnabled=false;
+  try{await Promise.all([document.fonts.load('20px "Press Start 2P"'),document.fonts.load('30px VT323')]);}catch(e){}
+  R(g,0,0,640,440,"#6400c3");R(g,10,10,620,420,"#f4c430");R(g,16,16,608,408,"#fff8e7");
+  for(const [a,b] of [[16,16],[608,16],[16,408],[608,408]])R(g,a,b,16,16,"#6400c3");
+  g.textAlign="center";g.fillStyle="#6400c3";g.font='18px "Press Start 2P", monospace';g.fillText("DIPLOMA",320,62);
+  g.fillStyle="#1b1b2f";g.font='14px "Press Start 2P", monospace';g.fillText("¡FELICIDADES,",320,104);
+  g.fillStyle="#6400c3";let tam=26;g.font=`${tam}px "Press Start 2P", monospace`;while(g.measureText(NOM.toUpperCase()+"!").width>560&&tam>12){tam-=2;g.font=`${tam}px "Press Start 2P", monospace`;}
+  g.fillText(NOM.toUpperCase()+"!",320,146);
+  g.fillStyle="#1b1b2f";let fs=30,ls;do{g.font=`${fs}px VT323, monospace`;ls=partir(g,`Eres ingenier${G} ambiental trabajando ${f.en}.`,320);fs-=2;}while(ls.length>4&&fs>16);
+  ls.forEach((l,i)=>g.fillText(l,340,196+i*(fs+4)));
+  sprite(g,60,214,AVAS[ava],0,8,true);
+  g.font='64px serif';g.fillText(f.ico,560,300);
+  g.fillStyle="#6400c3";g.font='12px "Press Start 2P", monospace';g.fillText("PROMOCIÓN "+(new Date().getFullYear()+5),320,362);
+  g.fillStyle="#555";g.font='20px VT323, monospace';g.fillText("Ingeniería Ambiental · Universidad Continental",320,398);}
+function final(){const k=mejor(),f=FIN[k];$("avJuego").hidden=true;$("avFin").hidden=false;AV.scrollTop=0;
+  $("avFinTit").textContent=`¡FELICIDADES, ${NOM.toUpperCase()}!`;
+  $("avFinTxt").textContent=`Eres ingenier${G} ambiental trabajando ${f.en}.`;$("avFinQue").textContent=f.que;
+  const top=Object.keys(FIN).filter(x=>pts[x]).sort((a,b)=>pts[b]-pts[a]).slice(0,3),max=pts[top[0]]||1;
+  $("avBarras").innerHTML=top.map(x=>`<div><span>${FIN[x].ico} ${FIN[x].n}</span><i style="width:${Math.round(pts[x]/max*100)}%"></i></div>`).join("");
+  $("avRecorrido").innerHTML=elegidas.map((o,i)=>`<li><b>${SC[i].ano}</b>${esc(fmt(o.t))}</li>`).join("");
+  diploma(k);if(typeof confetiAv==="function")confetiAv();}
+function confetiAv(){const c=document.createElement("div");c.className="confeti";const col=["#6400c3","#f4c430","#1b8a3a","#ffffff","#e63946"];
+  for(let i=0;i<70;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=col[i%col.length];e.style.animationDelay=Math.random()*.6+"s";c.appendChild(e);}document.body.appendChild(c);setTimeout(()=>c.remove(),2600);}
+$("avDesc").onclick=()=>{$("avDip").toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="diploma-"+(NOM.normalize("NFD").replace(/[^\w]+/g,"-").toLowerCase()||"ruta")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);});};
+/* inicio */
+const avaBox=$("avAvas");
+avaBox.innerHTML=AVAS.map((a,i)=>`<button type="button" class="av-ava${i===0?" sel":""}" data-i="${i}" aria-label="Personaje ${i+1}"><canvas width="12" height="16"></canvas></button>`).join("");
+avaBox.querySelectorAll("canvas").forEach((c,i)=>sprite(c.getContext("2d"),0,0,AVAS[i],0));
+avaBox.onclick=e=>{const b=e.target.closest(".av-ava");if(!b)return;ava=+b.dataset.i;avaBox.querySelectorAll(".av-ava").forEach(x=>x.classList.toggle("sel",x===b));};
+$("avGen").onclick=e=>{const b=e.target.closest("button");if(!b)return;G=b.dataset.g;$("avGen").querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));};
+const inp=$("avNombre"),bIr=$("avIr");inp.oninput=()=>{bIr.disabled=!inp.value.trim();};
+inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim()){e.preventDefault();bIr.click();}};
+bIr.onclick=()=>{NOM=inp.value.trim().replace(/\s+/g," ").slice(0,14);if(!NOM)return;$("avInicio").hidden=true;$("avFin").hidden=true;$("avJuego").hidden=false;arrancar();jugar();};
+const portada=$("avPortada").getContext("2d");dibujar(portada,0);sprite(portada,40,py(46)-14,AVAS[0],0);
+const promo=document.getElementById("avPromo");if(promo){const pc=promo.getContext("2d");dibujar(pc,SX(2)-60);sprite(pc,52,py(SX(2)-8)-14,AVAS[1],0);}
+function abrirAv(){AV.classList.add("abierta");document.body.style.overflow="hidden";$("avInicio").hidden=false;$("avJuego").hidden=true;$("avFin").hidden=true;inp.value=NOM;bIr.disabled=!NOM;setTimeout(()=>inp.focus(),50);}
+function cerrarAv(){tok++;clearInterval(typing);typing=null;avanzar=null;tecla=null;AV.classList.remove("abierta");document.body.style.overflow="";}
+document.querySelectorAll("[data-aventura]").forEach(b=>b.addEventListener("click",abrirAv));
+AV.querySelector(".av-x").onclick=cerrarAv;
+$("avOtra").onclick=()=>{$("avFin").hidden=true;$("avInicio").hidden=false;inp.value=NOM;bIr.disabled=false;};
+if(new URLSearchParams(location.search).has("feria")){let o;const re=()=>{clearTimeout(o);o=setTimeout(()=>{if(AV.classList.contains("abierta"))cerrarAv();NOM="";},120000);};["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,re,{passive:true}));re();}
+if(location.hash==="#aventura")abrirAv();
+}}
+
 }

@@ -712,3 +712,64 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 @keyframes lente{15%,80%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}
 .concl{animation:entrar .3s ease both}
 @media(max-width:640px){.mues{grid-template-columns:repeat(2,1fr)}.herr small{display:none}}
+/* aventura pixelada */
+.px{font-family:"Press Start 2P",ui-monospace,monospace}.vt{font-family:VT323,ui-monospace,monospace}
+.av-promo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;align-items:center;margin-bottom:28px;padding:22px;border-radius:20px;background:#140a2b;color:#fff}
+.av-promo canvas{width:100%;aspect-ratio:16/9;image-rendering:pixelated;border:4px solid #fff;border-radius:6px;display:block}
+.av-promo .av-nuevo{display:inline-block;font-family:"Press Start 2P",monospace;font-size:11px;background:#f4c430;color:#1b1b2f;padding:6px 10px;border-radius:4px}
+.av-promo h2{font-family:"Press Start 2P",monospace;font-size:clamp(17px,2.2vw,24px);line-height:1.4;margin:14px 0 10px;color:#fff}
+.av-promo p{margin:0 0 18px;color:#dccdf5;font-size:16.5px}
+.av-promo .btn{background:#f4c430;color:#1b1b2f}
+@media(max-width:760px){.av-promo{grid-template-columns:1fr}}
+.aventura{position:fixed;inset:0;z-index:110;background:#0f0a1e;display:none;overflow:auto}
+.aventura.abierta{display:block}
+.av-in{max-width:820px;margin:0 auto;padding:56px 16px 24px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.av-x{position:fixed;top:12px;right:12px;z-index:2;width:44px;height:44px;border:3px solid #fff;border-radius:6px;background:#1b1b2f;color:#fff;font:700 24px/1 sans-serif;cursor:pointer}
+.av-cv{width:100%;aspect-ratio:16/9;image-rendering:pixelated;border:4px solid #fff;border-radius:6px;display:block;background:#7cc26a}
+.av-portada{position:relative}
+.av-tit{position:absolute;inset:auto 0 0 0;padding:18px;text-align:center;background:linear-gradient(transparent,#0f0a1ecc 45%)}
+.av-tit h2{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5vw,40px);margin:0;color:#fff;text-shadow:4px 4px 0 #6400c3}
+.av-tit p{font-family:VT323,monospace;font-size:clamp(22px,3vw,28px);margin:8px 0 0;color:#f4c430}
+.av-caja{margin-top:14px;background:#fff;border:4px solid #1b1b2f;box-shadow:0 0 0 4px #fff;border-radius:8px;padding:18px 20px;color:#1b1b2f;display:grid;gap:14px}
+.av-caja label,.av-caja .lbl{font-family:"Press Start 2P",monospace;font-size:11px;color:#6400c3;display:block;margin-bottom:8px;line-height:1.6}
+.av-caja input{width:100%;font-family:VT323,monospace;font-size:30px;padding:6px 12px;border:3px solid #1b1b2f;border-radius:4px;background:#fff8e7}
+.av-avas{display:flex;gap:10px;flex-wrap:wrap}
+.av-ava{border:3px solid #d6d0e3;border-radius:6px;background:#eef6e9;padding:8px 12px;cursor:pointer}
+.av-ava canvas{width:48px;height:64px;image-rendering:pixelated;display:block}
+.av-ava.sel{border-color:#6400c3;background:#f1e9fd;box-shadow:0 0 0 3px #f4c430}
+.av-gen{display:flex;gap:10px;flex-wrap:wrap}
+.av-gen button,.av-btn{font-family:"Press Start 2P",monospace;font-size:12px;padding:12px 16px;border:3px solid #1b1b2f;border-radius:4px;background:#fff;color:#1b1b2f;cursor:pointer;box-shadow:0 4px 0 #1b1b2f}
+.av-gen button.sel{background:#6400c3;color:#fff}
+.av-btn.pri{background:#f4c430;font-size:15px;padding:16px 22px}
+.av-btn:disabled{opacity:.45;cursor:not-allowed}
+.av-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1b1b2f}
+.av-ayuda{font-family:VT323,monospace;font-size:20px;color:#555;margin:0}
+.av-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;margin-bottom:8px}
+.av-hud #avAno{font-family:"Press Start 2P",monospace;font-size:12px;color:#f4c430}
+.av-hud #avMed{display:flex;gap:4px;flex-wrap:wrap}
+.av-hud #avMed span,.av-hud #avMed i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#2a1d4a;border:2px solid #f4c430}
+.av-hud #avMed i{border-color:#4a3d6a;background:transparent}
+.av-dlg{margin-top:10px;background:#fff;border:4px solid #1b1b2f;box-shadow:0 0 0 4px #fff,0 0 0 8px #6400c3;border-radius:6px;padding:14px 18px 20px;min-height:140px;position:relative;font-family:VT323,monospace;font-size:27px;line-height:1.15;color:#1b1b2f;cursor:pointer}
+#avQuien{font-family:"Press Start 2P",monospace;font-size:11px;color:#6400c3;display:block;margin-bottom:8px;min-height:11px}
+#avTxt{margin:0}
+#avOps{margin-top:8px;display:grid;gap:2px}
+#avOps button{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;padding:4px 8px 4px 30px;position:relative;color:inherit;cursor:pointer;border-radius:4px}
+#avOps button.sel{background:#f1e9fd}#avOps button.sel::before{content:"▶";position:absolute;left:8px;color:#6400c3}
+.av-sig{position:absolute;right:14px;bottom:6px;color:#6400c3;display:none;animation:avblink 1s steps(2) infinite}
+.av-dlg.espera .av-sig{display:block}
+@keyframes avblink{50%{opacity:0}}
+.av-fin{color:#fff;text-align:center}
+.av-fin canvas{width:100%;max-width:640px;display:block;margin:0 auto 16px;image-rendering:auto;border-radius:6px}
+.av-fin h2{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.4vw,26px);line-height:1.5;margin:0 0 8px;color:#f4c430}
+#avFinTxt{font-family:VT323,monospace;font-size:clamp(26px,3.6vw,32px);margin:0 0 6px}
+#avFinQue{color:#dccdf5;margin:0 auto 18px;max-width:52ch}
+.av-res{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left;margin-bottom:18px}
+.av-res>div{background:#1d1238;border:3px solid #3a2a63;border-radius:8px;padding:14px 16px}
+.av-res h3{font-family:"Press Start 2P",monospace;font-size:11px;color:#f4c430;margin:0 0 10px}
+#avBarras div{margin-bottom:10px;font-family:VT323,monospace;font-size:22px}
+#avBarras i{display:block;height:12px;background:#f4c430;border-radius:2px;margin-top:2px}
+#avRecorrido{margin:0;padding:0;list-style:none;font-family:VT323,monospace;font-size:20px;display:grid;gap:4px;max-height:220px;overflow:auto}
+#avRecorrido b{color:#b79cf0;font-weight:400;margin-right:6px}
+.av-acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.av-acc a{text-decoration:none;display:inline-block}
+@media(max-width:640px){.av-dlg{font-size:23px;min-height:130px}.av-res{grid-template-columns:1fr}.av-in{padding-top:60px}}
