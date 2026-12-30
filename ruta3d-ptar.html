@@ -66,7 +66,18 @@ button{font:inherit;cursor:pointer}
 #cargando{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a0a5e;color:#fff;font-family:"Press Start 2P",monospace;font-size:12px}
 @media(max-width:640px){#dlgTxt{font-size:23px}#opciones button{font-size:21px}#panel{top:auto;bottom:auto;top:84px;width:220px;padding:8px 10px}.par .fila{font-size:17px}.par small{display:none}#obj{font-size:19px}}
 @media(prefers-reduced-motion:reduce){#accion,#dlgSig{animation:none}}
+.guia{background:#efe4ff;border:3px solid var(--tinta);border-radius:10px;padding:10px 12px;margin:10px 0;text-align:left}
+.guia b{display:block;font-family:"Press Start 2P",monospace;font-size:10px;color:var(--uc);margin-bottom:4px}.guia span{font-size:20px}
+.guia ol,#tira{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.guia li,#tira li{background:#fff;border:3px solid var(--tinta);border-radius:8px;text-align:center;font-size:22px;padding:4px 2px;line-height:1}
+.guia li i,#tira li i{display:block;font-style:normal;font-size:16px;margin-top:3px}
+#tira{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;width:min(720px,calc(100vw - 24px));grid-template-columns:repeat(7,1fr);z-index:6;margin:0}
+#tira li{background:#fffdf4cc;opacity:.55;transition:all .3s}#tira li.act{opacity:1;background:#ffcc33;transform:translateY(3px) scale(1.06)}#tira li.hecho{opacity:1;background:#c8f7d4}
+.par .fila .est{font-size:9px;padding:3px 5px;border-radius:3px;background:#ff5a5a;color:#fff}.par.ok .fila .est{background:#22c55e}
+@media(max-width:560px){.guia ol{grid-template-columns:repeat(3,1fr)}.guia li i{font-size:14px;word-break:break-word}.caja p{font-size:21px}}
+@media(max-width:820px){#tira{bottom:130px}#tira li{font-size:18px}#tira li i{font-size:12px}#panel{top:84px}}
 </style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/":"./assets/vendor/addons/"}}</script>
 </head>
 <body>
 <canvas id="lienzo" aria-label="Simulación en 3D de una planta de tratamiento de aguas residuales"></canvas>
@@ -80,7 +91,8 @@ button{font:inherit;cursor:pointer}
 <div id="dialogo" class="oculto" role="dialog" aria-live="polite"><span class="quien" id="dlgQuien"></span><p id="dlgTxt"></p><span id="dlgSig">▼</span></div>
 <div id="opciones" class="oculto"></div>
 <button id="accion" class="oculto" type="button">🔧 REVISAR LA PTAR</button>
-<div id="panel" class="oculto" aria-live="polite"><h3>MONITOREO DEL AGUA TRATADA</h3><div id="pars"></div><p class="fuente">Límites: LMP para efluentes de PTAR (D.S. 003-2010-MINAM).</p></div>
+<div id="panel" class="oculto" aria-live="polite"><h3>¿EL AGUA SALE LIMPIA?</h3><div id="pars"></div><p class="fuente">Límites: LMP para efluentes de PTAR (D.S. 003-2010-MINAM).</p></div>
+<ol id="tira" class="oculto" aria-label="Etapas de la PTAR"><li>🧱<i>Rejas</i></li><li>⏳<i>Desarenador</i></li><li>🟤<i>Sedimentador</i></li><li>🫧<i>Reactor</i></li><li>🔄<i>Clarificador</i></li><li>💡<i>Luz UV</i></li><li>🐟<i>Río</i></li></ol>
 <div id="subt" class="oculto"><b id="subtT"></b><span id="subtX"></span></div>
 
 <section id="inicio" class="pant">
@@ -88,6 +100,8 @@ button{font:inherit;cursor:pointer}
     <span class="eti">TU RUTA REAL · 3D</span>
     <h1>Especialista en PTAR</h1>
     <p>Eres ingeniero o ingeniera ambiental a cargo de la planta de tratamiento de aguas residuales de tu ciudad. Hoy el río amaneció contaminado.</p>
+    <div class="guia"><b>¿Qué es una PTAR?</b><span>Es la planta que limpia el agua del desagüe antes de devolverla al río, en 6 pasos:</span>
+      <ol><li>🧱<i>Rejas</i></li><li>⏳<i>Desarenador</i></li><li>🟤<i>Sedimentador</i></li><li>🫧<i>Reactor</i></li><li>🔄<i>Clarificador</i></li><li>💡<i>Luz UV</i></li></ol></div>
     <p><label for="nombre">¿Cómo te llamas?</label></p>
     <input id="nombre" maxlength="16" autocomplete="off" placeholder="Tu nombre">
     <p class="ayuda">Camina tocando el suelo, o con las flechas o W A S D. Toca el cuadro de diálogo para avanzar.</p>
@@ -110,244 +124,345 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <script type="module">
-import * as THREE from "./assets/vendor/three.module.min.js";
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { Sky } from "three/addons/objects/Sky.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const $ = id => document.getElementById(id);
 const lienzo = $("lienzo");
-const renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const movil = Math.min(innerWidth, innerHeight) < 700;
+const renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true, powerPreference: "high-performance"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, movil ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
 
 const escena = new THREE.Scene();
-escena.background = new THREE.Color("#9fd8ff");
-escena.fog = new THREE.Fog("#bfe6ff", 70, 150);
-const camara = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+escena.fog = new THREE.Fog("#cfe3ef", 80, 230);
+const camara = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-escena.add(new THREE.HemisphereLight("#ffffff", "#5c8a3a", 1.15));
-const sol = new THREE.DirectionalLight("#fff6e0", 2.1);
-sol.position.set(30, 50, 25); sol.castShadow = true;
-sol.shadow.mapSize.set(2048, 2048);
-Object.assign(sol.shadow.camera, {left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 140});
-escena.add(sol);
+// cielo fisico
+const cielo = new Sky(); cielo.scale.setScalar(1800); escena.add(cielo);
+const su = cielo.material.uniforms; su.turbidity.value = 5; su.rayleigh.value = 1.4; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
+const dirSol = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(52), THREE.MathUtils.degToRad(210));
+su.sunPosition.value.copy(dirSol);
 
-/* ---------- materiales estilo dibujo (toon) ---------- */
-const grad = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
-grad.needsUpdate = true; grad.minFilter = grad.magFilter = THREE.NearestFilter;
-const toon = (c, extra = {}) => new THREE.MeshToonMaterial({color: c, gradientMap: grad, ...extra});
+escena.add(new THREE.HemisphereLight("#dff1ff", "#4f7a35", 0.55));
+const sol = new THREE.DirectionalLight("#fff1d6", 2.0);
+sol.position.copy(dirSol).multiplyScalar(80); sol.castShadow = true;
+sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
+sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03; sol.shadow.radius = 4;
+Object.assign(sol.shadow.camera, {left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220});
+escena.add(sol); escena.add(sol.target);
+
+// postproceso: un poco de brillo en luces y agua
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(escena, camara));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.45, 1.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- materiales ---------- */
+const std = (c, r = 0.75, m = 0, extra = {}) => new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m, envMapIntensity: 0.45, ...extra});
 const M = {
-  pasto: toon("#78c25a"), pasto2: toon("#5faa45"), camino: toon("#ecd8a0"), conc: toon("#cfd2d6"), conc2: toon("#b3b8bf"),
-  tronco: toon("#8a5a2b"), hoja: toon("#3f9b3f"), hoja2: toon("#2f8a3a"), monte: toon("#8f8a8a"), nieve: toon("#ffffff"),
-  piel: toon("#f1c39a"), chaleco: toon("#ff7a1a"), casco: toon("#ffffff"), pant: toon("#2f3a6b"), camisa: toon("#f5f5f5"),
-  amarillo: toon("#ffcc33"), rojo: toon("#ff4b4b"), metal: toon("#7d8794"), uv: new THREE.MeshBasicMaterial({color: "#b26bff"}),
-  pez: toon("#ff8a3a"), pezMuerto: toon("#d9d4c8")
+  camino: std("#e9d6a4", 0.95), conc: std("#c4c8cc", 0.85), conc2: std("#a9afb6", 0.9), borde: std("#dfe2e5", 0.7),
+  tronco: std("#7a4b26", 0.9), hoja: std("#4caf50", 0.8), hoja2: std("#2e8b3d", 0.85), hoja3: std("#6cc04a", 0.8),
+  piel: std("#f2c49b", 0.6), chaleco: std("#ff7a1a", 0.55), refl: std("#f5ff9c", 0.3, 0, {emissive: "#3a3a10"}), casco: std("#ffffff", 0.35),
+  pant: std("#2f3e74", 0.7), camisa: std("#e9eef5", 0.7), bota: std("#3a2a1e", 0.8), ojo: std("#1d1530", 0.3),
+  amarillo: std("#ffc61a", 0.45, 0.1), metal: std("#9aa4ae", 0.35, 0.75), tubo: std("#5c7ea6", 0.4, 0.5), rojoTecho: std("#c0533a", 0.75),
+  ventana: std("#bfe3ff", 0.15, 0.1, {emissive: "#22394a"}), madera: std("#8b5a2b", 0.8), pez: std("#ff8a3a", 0.5), pezMuerto: std("#cfcabd", 0.8)
 };
-const geoCaja = new THREE.BoxGeometry(1, 1, 1);
-function caja(m, w, h, d, x, y, z, sombra = true) {
-  const o = new THREE.Mesh(geoCaja, m); o.scale.set(w, h, d); o.position.set(x, y, z);
-  o.castShadow = sombra; o.receiveShadow = true; escena.add(o); return o;
+const aguaMat = c => new THREE.MeshPhysicalMaterial({color: c, roughness: 0.32, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.25, transparent: true, opacity: 0.94});
+const sombra = o => { o.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } }); return o; };
+function rcaja(m, w, h, d, x, y, z, r = 0.12, seg = 3) {
+  const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.2, h / 2.2, d / 2.2)), m);
+  o.position.set(x, y, z); sombra(o); escena.add(o); return o;
 }
-function cil(m, rt, rb, h, x, y, z, seg = 24) {
-  const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z);
-  o.castShadow = true; o.receiveShadow = true; escena.add(o); return o;
+function cil(m, rt, rb, h, x, y, z, seg = 32) {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); sombra(o); escena.add(o); return o;
 }
-function textoTex(t, bg = "#6400c3", fg = "#fff", w = 512, h = 160, fs = 72) {
+function textoTex(t, bg = "#6400c3", fg = "#fff", w = 512, h = 160, fs = 72, borde = "#1d1530") {
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
-  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = "#1d1530"; g.lineWidth = 14; g.strokeRect(0, 0, w, h);
-  g.fillStyle = fg; g.font = `bold ${fs}px "Press Start 2P", monospace`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(t, w / 2, h / 2 + 4); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+  const r = 26; g.fillStyle = bg; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, r); g.fill();
+  g.lineWidth = 10; g.strokeStyle = borde; g.stroke();
+  g.fillStyle = fg; g.font = `bold ${fs}px "Press Start 2P", "VT323", monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(t, w / 2, h / 2 + 3); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return tx;
+}
+function etiqueta(t, x, y, z, ancho = 3.6, bg = "#fffdf4", fg = "#1d1530") {
+  const fs = t.length > 16 ? 30 : t.length > 11 ? 38 : 46;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: textoTex(t, bg, fg, 768, 150, fs), depthTest: false, transparent: true}));
+  s.scale.set(ancho, ancho * 150 / 768, 1); s.position.set(x, y, z); s.renderOrder = 10; escena.add(s); return s;
 }
 
-/* ---------- mundo ---------- */
-const suelo = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), M.pasto);
-suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
-// camino: del pueblo a la puerta de la PTAR
-caja(M.camino, 4, 0.06, 34, 0, 0.03, 2, false);
-caja(M.camino, 8, 0.06, 4, 0, 0.03, -15, false);
-// rio
-const rioMat = toon("#7a6a45", {transparent: true, opacity: 0.95});
-const rio = new THREE.Mesh(new THREE.PlaneGeometry(12, 220, 1, 60), rioMat);
-rio.rotation.x = -Math.PI / 2; rio.position.set(30, 0.08, 0); rio.receiveShadow = true; escena.add(rio);
-caja(M.camino, 1.2, 0.3, 220, 23.6, 0.12, 0, false); caja(M.camino, 1.2, 0.3, 220, 36.4, 0.12, 0, false);
-// montes de fondo
-for (let i = 0; i < 16; i++) {
-  const a = i / 16 * Math.PI * 2, r = 92 + (i % 3) * 8, h = 26 + (i * 7) % 18;
-  const m = new THREE.Mesh(new THREE.ConeGeometry(18 + (i % 4) * 3, h, 7), M.monte); m.position.set(Math.cos(a) * r, h / 2 - 1, Math.sin(a) * r); escena.add(m);
-  const n = new THREE.Mesh(new THREE.ConeGeometry((18 + (i % 4) * 3) * 0.33, h * 0.33, 7), M.nieve); n.position.set(m.position.x, h - 1 - h * 0.165, m.position.z); escena.add(n);
+/* ---------- ruido suave para colinas ---------- */
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function ruido(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-// arboles y pasto alto
-const obst = []; // obstaculos circulares {x,z,r}
+const fbm = (x, y) => ruido(x, y) * 0.55 + ruido(x * 2.1, y * 2.1) * 0.3 + ruido(x * 4.3, y * 4.3) * 0.15;
+
+/* ---------- terreno ---------- */
+const ZP = -24, RIO_X = 30;
+function alturaTerreno(x, z) {
+  const d = Math.hypot(x - 2, z + 4);
+  const borde = THREE.MathUtils.smoothstep(d, 52, 95);
+  let h = borde * (fbm(x * 0.03, z * 0.03) * 22 + 4);
+  if (Math.abs(x - RIO_X) < 10) h *= 0.15;
+  return h;
+}
+const geoT = new THREE.PlaneGeometry(320, 320, 160, 160); geoT.rotateX(-Math.PI / 2);
+{
+  const pos = geoT.attributes.position, col = new Float32Array(pos.count * 3);
+  const c1 = new THREE.Color("#6faf4a"), c2 = new THREE.Color("#8cc85e"), c3 = new THREE.Color("#5a8f3c"), roca = new THREE.Color("#9a9388"), nieve = new THREE.Color("#f4f7fb");
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = alturaTerreno(x, z); pos.setY(i, h);
+    const n = fbm(x * 0.08, z * 0.08);
+    tmp.copy(c1).lerp(c2, n).lerp(c3, Math.max(0, fbm(x * 0.2, z * 0.2) - 0.55));
+    if (h > 9) tmp.lerp(roca, Math.min(1, (h - 9) / 6));
+    if (h > 17) tmp.lerp(nieve, Math.min(1, (h - 17) / 3));
+    col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+  }
+  geoT.setAttribute("color", new THREE.BufferAttribute(col, 3)); geoT.computeVertexNormals();
+}
+const suelo = new THREE.Mesh(geoT, std("#ffffff", 0.95, 0, {vertexColors: true})); suelo.receiveShadow = true; escena.add(suelo);
+// cordilleras lejanas con nieve
+for (let i = 0; i < 11; i++) {
+  const a = -0.6 + i / 10 * Math.PI * 1.25 + Math.PI * 0.25, r = 190 + (i % 3) * 18;
+  const g = new THREE.IcosahedronGeometry(1, 4); const p = g.attributes.position; const cc = new Float32Array(p.count * 3);
+  for (let k = 0; k < p.count; k++) { const v = new THREE.Vector3().fromBufferAttribute(p, k); const n = 1 + fbm(v.x * 2 + i, v.z * 2) * 0.35; v.multiplyScalar(n); p.setXYZ(k, v.x, v.y, v.z);
+    const t = (v.y + 1) / 2; const cl = new THREE.Color("#7f7a74").lerp(new THREE.Color("#ffffff"), THREE.MathUtils.smoothstep(t, 0.72, 0.8)); cc.set([cl.r, cl.g, cl.b], k * 3); }
+  g.setAttribute("color", new THREE.BufferAttribute(cc, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, std("#fff", 0.9, 0, {vertexColors: true, flatShading: false}));
+  m.scale.set(46 + (i % 4) * 8, 40 + (i * 13) % 26, 30); m.position.set(Math.cos(a) * r, -8, -Math.sin(a) * r * 0.9); escena.add(m);
+}
+
+/* ---------- caminos ---------- */
+function camino(w, d, x, z) { const o = new THREE.Mesh(new RoundedBoxGeometry(w, 0.12, d, 2, 0.06), M.camino); o.position.set(x, 0.04, z); o.receiveShadow = true; escena.add(o); }
+camino(4.2, 34, 0, 2); camino(9, 4.2, 0, -15);
+
+/* ---------- rio ---------- */
+const COL = {cruda: new THREE.Color("#7a5f33"), septica: new THREE.Color("#2e2616"), mezcla: new THREE.Color("#8d7d4e"), clara: new THREE.Color("#6fb6cf"), limpia: new THREE.Color("#2f97da"), rioSucio: new THREE.Color("#7c6a43")};
+const rioGeo = new THREE.PlaneGeometry(12, 320, 24, 200); rioGeo.rotateX(-Math.PI / 2);
+const rioMat = aguaMat(COL.rioSucio.clone());
+const rio = new THREE.Mesh(rioGeo, rioMat); rio.position.set(RIO_X, 0.12, 0); rio.receiveShadow = true; escena.add(rio);
+const rioBase = rioGeo.attributes.position.array.slice();
+for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 320, 16), std("#c9b48a", 0.95)); b.rotation.x = Math.PI / 2; b.position.set(RIO_X + s * 6.4, -0.35, 0); b.receiveShadow = true; escena.add(b); }
+
+/* ---------- vegetacion ---------- */
+const obst = [];
+const geoHoja = new THREE.IcosahedronGeometry(1, 3);
 function arbol(x, z, s = 1) {
-  cil(M.tronco, 0.18 * s, 0.25 * s, 1.4 * s, x, 0.7 * s, z, 8);
-  const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.3 * s, 2.4 * s, 8), M.hoja); c1.position.set(x, 2.3 * s, z); c1.castShadow = true; escena.add(c1);
-  const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.95 * s, 1.8 * s, 8), M.hoja2); c2.position.set(x, 3.3 * s, z); c2.castShadow = true; escena.add(c2);
-  obst.push({x, z, r: 0.8 * s});
+  const g = new THREE.Group(); g.position.set(x, alturaTerreno(x, z), z);
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.26 * s, 1.8 * s, 12), M.tronco); tr.position.y = 0.9 * s; g.add(tr);
+  const mats = [M.hoja, M.hoja2, M.hoja3];
+  [[0, 2.4, 0, 1.25], [0.6, 2.1, 0.3, 0.9], [-0.55, 2.2, -0.2, 0.95], [0.1, 3.05, 0, 0.85]].forEach(([a, b, c, r], k) => {
+    const h = new THREE.Mesh(geoHoja, mats[(k + Math.round(x)) % 3]); h.position.set(a * s, b * s, c * s); h.scale.setScalar(r * s); g.add(h);
+  });
+  sombra(g); escena.add(g); obst.push({x, z, r: 0.7 * s});
 }
-const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-for (let i = 0; i < 70; i++) {
-  const x = -60 + rnd() * 80, z = -55 + rnd() * 110;
-  if (Math.abs(x) < 4 && z > -16 && z < 22) continue;
-  if (x > -17 && x < 19 && z > -36 && z < -12) continue;
-  if (x > -14 && x < 14 && z > 4 && z < 26) continue;
-  arbol(x, z, 0.8 + rnd() * 0.6);
+const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+for (let i = 0; i < 90; i++) {
+  const x = -70 + rnd() * 94, z = -70 + rnd() * 130;
+  if (Math.abs(x) < 4.5 && z > -18 && z < 22) continue;
+  if (x > -18 && x < 19 && z > -37 && z < -11) continue;
+  if (x > -14 && x < 14 && z > 3 && z < 27) continue;
+  if (Math.abs(x - RIO_X) < 9) continue;
+  arbol(x, z, 0.8 + rnd() * 0.7);
 }
-for (let i = 0; i < 26; i++) { // pasto alto, como en los juegos
-  const x = -30 + rnd() * 20, z = -8 + rnd() * 20;
-  const p = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.9, 4), M.pasto2); p.position.set(x, 0.45, z); escena.add(p);
+// flores y arbustos
+const geoArb = new THREE.IcosahedronGeometry(0.5, 2);
+for (let i = 0; i < 60; i++) {
+  const x = -24 + rnd() * 20, z = -9 + rnd() * 34; if (Math.abs(x) < 3) continue;
+  const a = new THREE.Mesh(geoArb, [M.hoja3, M.hoja][i % 2]); a.position.set(x, 0.3, z); a.scale.set(1, 0.7, 1).multiplyScalar(0.6 + rnd() * 0.6); a.castShadow = true; escena.add(a);
+  if (i % 3 === 0) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), std(["#ff6fa1", "#ffd23f", "#ffffff"][i % 3], 0.5)); f.position.set(x + 0.2, 0.6, z); escena.add(f); }
 }
-// pueblo
+
+/* ---------- pueblo ---------- */
 function casa(x, z, col, rot = 0) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; escena.add(g);
-  const b = new THREE.Mesh(geoCaja, toon(col)); b.scale.set(4, 2.6, 3.4); b.position.y = 1.3; b.castShadow = b.receiveShadow = true; g.add(b);
-  const t = new THREE.Mesh(new THREE.ConeGeometry(3.3, 1.8, 4), toon("#c0392b")); t.position.y = 3.5; t.rotation.y = Math.PI / 4; t.castShadow = true; g.add(t);
-  const p = new THREE.Mesh(geoCaja, toon("#6b3e1f")); p.scale.set(0.9, 1.5, 0.1); p.position.set(0, 0.75, 1.72); g.add(p);
-  obst.push({x, z, r: 2.6});
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
+  const b = new THREE.Mesh(new RoundedBoxGeometry(4.2, 2.8, 3.6, 3, 0.18), std(col, 0.85)); b.position.y = 1.4; g.add(b);
+  const forma = new THREE.Shape(); forma.moveTo(-2.5, 0); forma.lineTo(0, 1.9); forma.lineTo(2.5, 0); forma.lineTo(-2.5, 0);
+  const techo = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, {depth: 4.2, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2}), M.rojoTecho);
+  techo.position.set(0, 2.75, -2.1); g.add(techo);
+  const pu = new THREE.Mesh(new RoundedBoxGeometry(0.95, 1.6, 0.12, 2, 0.05), M.madera); pu.position.set(0, 0.8, 1.82); g.add(pu);
+  for (const s of [-1, 1]) { const v = new THREE.Mesh(new RoundedBoxGeometry(0.85, 0.75, 0.1, 2, 0.04), M.ventana); v.position.set(1.3 * s, 1.65, 1.82); g.add(v); }
+  const ch = new THREE.Mesh(new RoundedBoxGeometry(0.5, 1.1, 0.5, 2, 0.06), std("#a5866a")); ch.position.set(1.2, 4.1, -0.6); g.add(ch);
+  sombra(g); escena.add(g); obst.push({x, z, r: 2.7});
 }
-casa(-8, 10, "#f7e7c6", 0.1); casa(8, 12, "#cde7ff", -0.1); casa(-9, 20, "#ffd6e0", 0.05); casa(9, 22, "#e5f7c9", -0.05);
-// cartel del pueblo
-const cartel = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1), new THREE.MeshBasicMaterial({map: textoTex("HUANCAYO", "#ffcc33", "#1d1530", 512, 160, 52)}));
-cartel.position.set(-3.4, 2, 24); escena.add(cartel); cil(M.tronco, 0.08, 0.08, 1.6, -3.4, 0.8, 24, 6);
+casa(-8, 10, "#f6e7c8", 0.1); casa(8, 12, "#d4e9fb", -0.1); casa(-9, 20, "#ffdbe4", 0.05); casa(9, 22, "#e3f5cf", -0.05);
+{ const c = etiqueta("HUANCAYO", -3.6, 2.3, 24, 3.4, "#ffc61a"); cil(M.madera, 0.08, 0.08, 1.9, -3.6, 0.95, 24, 10); }
 
 /* ---------- PTAR ---------- */
-const ZP = -24; // eje de la planta
 const ptar = {};
-// cerco
-for (let x = -16; x <= 16; x += 2) { if (Math.abs(x) > 2) cil(M.metal, 0.07, 0.07, 1.4, x, 0.7, -13, 6); cil(M.metal, 0.07, 0.07, 1.4, x, 0.7, -35, 6); }
-for (let z = -35; z <= -13; z += 2) { cil(M.metal, 0.07, 0.07, 1.4, -16, 0.7, z, 6); cil(M.metal, 0.07, 0.07, 1.4, 16, 0.7, z, 6); }
-caja(M.metal, 13, 0.08, 0.08, -9.5, 1.2, -13, false); caja(M.metal, 13, 0.08, 0.08, 9.5, 1.2, -13, false);
-caja(M.metal, 32, 0.08, 0.08, 0, 1.2, -35, false);
-const letrero = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshBasicMaterial({map: textoTex("PTAR", "#6400c3", "#fff", 512, 140, 70)}));
-letrero.position.set(0, 3.2, -12.9); escena.add(letrero); cil(M.metal, 0.1, 0.1, 3, -2.6, 1.5, -12.9, 6); cil(M.metal, 0.1, 0.1, 3, 2.6, 1.5, -12.9, 6);
+// cerco con postes redondos y malla
+for (let x = -16; x <= 16; x += 2) { if (Math.abs(x) > 2) cil(M.metal, 0.07, 0.07, 1.5, x, 0.75, -13, 10); cil(M.metal, 0.07, 0.07, 1.5, x, 0.75, -35, 10); }
+for (let z = -35; z <= -13; z += 2) { cil(M.metal, 0.07, 0.07, 1.5, -16, 0.75, z, 10); cil(M.metal, 0.07, 0.07, 1.5, 16, 0.75, z, 10); }
+const malla = std("#b9c2cb", 0.5, 0.6, {transparent: true, opacity: 0.35, side: THREE.DoubleSide});
+[[-9.5, -13, 13, 0], [9.5, -13, 13, 0], [0, -35, 32, 0], [-16, -24, 22, 1], [16, -24, 22, 1]].forEach(([x, z, l, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, 1.3), malla); m.position.set(x, 0.75, z); if (r) m.rotation.y = Math.PI / 2; escena.add(m); });
 for (let x = -16; x <= 16; x += 2) { if (Math.abs(x) > 2) obst.push({x, z: -13, r: 0.6}); }
-obst.push({x: 0, z: ZP, r: 0}); // se reemplaza abajo
+// portico
+cil(M.metal, 0.12, 0.12, 3.4, -2.7, 1.7, -12.9, 12); cil(M.metal, 0.12, 0.12, 3.4, 2.7, 1.7, -12.9, 12);
+const letr = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({map: textoTex("PTAR", "#6400c3", "#fff", 512, 128, 64), roughness: 0.6}));
+letr.position.set(0, 3.3, -12.85); escena.add(letr);
 
-const COL = {cruda: new THREE.Color("#6b5530"), septica: new THREE.Color("#2b2414"), mezcla: new THREE.Color("#8a7a4a"), clara: new THREE.Color("#5aa7c9"), limpia: new THREE.Color("#3fa4e6")};
-function aguaRect(x, z, w, d, col) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), toon(col.clone())); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.22, z); escena.add(m); return m;
-}
-function aguaCirc(x, z, r, col) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), toon(col.clone())); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.22, z); escena.add(m); return m;
-}
-function paredRect(x, z, w, d) { // pileta hueca
-  const t = 0.3;
-  caja(M.conc, w, 1.3, t, x, 0.65, z - d / 2); caja(M.conc, w, 1.3, t, x, 0.65, z + d / 2);
-  caja(M.conc, t, 1.3, d, x - w / 2, 0.65, z); caja(M.conc, t, 1.3, d, x + w / 2, 0.65, z);
-  caja(M.conc2, w, 0.1, d, x, 0.05, z, false);
+const SUP = 1.2; // nivel del agua
+function aguaPlano(geo, x, z, col) { const m = new THREE.Mesh(geo, aguaMat(col.clone())); m.rotation.x = -Math.PI / 2; m.position.set(x, SUP, z); m.receiveShadow = true; escena.add(m); return m; }
+function pileta(x, z, w, d) {
+  const t = 0.32, h = 1.4, mats = M.conc;
+  rcaja(mats, w + t, h, t, x, h / 2, z - d / 2, 0.1); rcaja(mats, w + t, h, t, x, h / 2, z + d / 2, 0.1);
+  rcaja(mats, t, h, d, x - w / 2, h / 2, z, 0.1); rcaja(mats, t, h, d, x + w / 2, h / 2, z, 0.1);
+  rcaja(M.conc2, w, 0.2, d, x, 0.1, z, 0.05);
   obst.push({x, z, r: Math.max(w, d) / 2 + 0.4});
+  return aguaPlano(new THREE.PlaneGeometry(w - 0.1, d - 0.1, 24, 24), x, z, COL.cruda);
 }
-function paredCirc(x, z, r) {
-  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.3, 40, 1, true), M.conc); o.material.side = THREE.DoubleSide; o.position.set(x, 0.65, z); o.castShadow = true; escena.add(o);
-  const borde = new THREE.Mesh(new THREE.TorusGeometry(r, 0.15, 6, 40), M.conc2); borde.rotation.x = Math.PI / 2; borde.position.set(x, 1.3, z); escena.add(borde);
-  const puente = caja(M.amarillo, r * 2, 0.15, 0.4, x, 1.45, z); // barredor de lodos
-  obst.push({x, z, r: r + 0.4}); return puente;
+function tanqueCirc(x, z, r) {
+  const perfil = [new THREE.Vector2(r - 0.25, 0), new THREE.Vector2(r + 0.05, 0), new THREE.Vector2(r + 0.05, 1.3), new THREE.Vector2(r + 0.22, 1.42), new THREE.Vector2(r + 0.22, 1.5), new THREE.Vector2(r - 0.18, 1.5), new THREE.Vector2(r - 0.18, 0.2), new THREE.Vector2(r - 0.25, 0)];
+  const pared = new THREE.Mesh(new THREE.LatheGeometry(perfil, 72), M.conc); pared.position.set(x, 0, z); sombra(pared); escena.add(pared);
+  const fondo = cil(M.conc2, r - 0.2, r - 0.2, 0.2, x, 0.1, z, 64);
+  const g = new THREE.Group(); g.position.set(x, 1.55, z); escena.add(g);
+  const puente = new THREE.Mesh(new RoundedBoxGeometry(r * 2 + 0.2, 0.18, 0.55, 2, 0.06), M.amarillo); g.add(puente);
+  const baranda = new THREE.Mesh(new RoundedBoxGeometry(r * 2, 0.06, 0.06, 1, 0.02), M.amarillo); baranda.position.set(0, 0.55, 0.25); g.add(baranda);
+  for (let i = -2; i <= 2; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), M.amarillo); p.position.set(i * r * 0.45, 0.28, 0.25); g.add(p); }
+  const eje = cil(M.metal, 0.22, 0.22, 0.7, x, 1.45, z, 20);
+  sombra(g); obst.push({x, z, r: r + 0.5});
+  ptar["g" + x] = g;
+  return {agua: aguaPlano(new THREE.CircleGeometry(r - 0.2, 64), x, z, COL.cruda), barredor: g};
 }
 // 1 rejas
-paredRect(-12, ZP, 2, 5); ptar.rejas = aguaRect(-12, ZP, 1.7, 4.7, COL.cruda);
-for (let i = -0.7; i <= 0.71; i += 0.2) cil(M.metal, 0.04, 0.04, 1.3, -12 + i, 1.0, ZP + 0.6, 6);
+ptar.rejas = pileta(-12, ZP, 2, 5);
+for (let i = -0.75; i <= 0.76; i += 0.15) cil(M.metal, 0.035, 0.035, 1.3, -12 + i, 1.0, ZP + 0.7, 8);
 // 2 desarenador
-paredRect(-8.6, ZP, 1.8, 7); ptar.desarenador = aguaRect(-8.6, ZP, 1.5, 6.7, COL.cruda);
+ptar.desarenador = pileta(-8.6, ZP, 1.8, 7);
 // 3 sedimentador primario
-ptar.barredor1 = paredCirc(-4, ZP, 2.7); ptar.primario = aguaCirc(-4, ZP, 2.6, COL.cruda);
-// 4 reactor biologico (tanque de aireacion)
-paredRect(2.6, ZP, 5, 8); ptar.reactor = aguaRect(2.6, ZP, 4.7, 7.7, COL.septica);
+{ const t = tanqueCirc(-4, ZP, 2.7); ptar.primario = t.agua; ptar.barredor1 = t.barredor; }
+// 4 reactor
+ptar.reactor = pileta(2.6, ZP, 5, 8); ptar.reactor.material.color.copy(COL.septica);
+// difusores en el fondo del reactor
+for (let i = -1; i <= 1; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.4, 10), M.tubo); d.rotation.x = Math.PI / 2; d.position.set(2.6 + i * 1.5, 0.3, ZP); escena.add(d); }
 // casa de sopladores
-caja(toon("#e6e9ee"), 3, 2.2, 2.4, 2.6, 1.1, ZP - 6.6); obst.push({x: 2.6, z: ZP - 6.6, r: 1.8});
-const luzSopl = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 8), new THREE.MeshBasicMaterial({color: "#ff3030"})); luzSopl.position.set(2.6, 2.5, ZP - 5.35); escena.add(luzSopl);
-const helice = new THREE.Group(); helice.position.set(2.6, 1.2, ZP - 5.35); escena.add(helice);
-for (let i = 0; i < 3; i++) { const a = caja(M.metal, 0.18, 1.2, 0.05, 0, 0, 0, false); escena.remove(a); a.position.y = 0.4; const p = new THREE.Group(); p.rotation.z = i * 2.094; p.add(a); helice.add(p); }
-const cartelS = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.55), new THREE.MeshBasicMaterial({map: textoTex("SOPLADORES", "#1d1530", "#ffcc33", 512, 120, 34)}));
-cartelS.position.set(2.6, 1.95, ZP - 5.38); escena.add(cartelS);
+{ const g = new THREE.Group(); g.position.set(2.6, 0, ZP - 6.8); escena.add(g);
+  const b = new THREE.Mesh(new RoundedBoxGeometry(3.4, 2.4, 2.6, 3, 0.15), std("#e9edf2", 0.7)); b.position.y = 1.2; g.add(b);
+  const tch = new THREE.Mesh(new RoundedBoxGeometry(3.8, 0.25, 3, 2, 0.08), std("#6400c3", 0.6)); tch.position.y = 2.5; g.add(tch);
+  const rej = new THREE.Mesh(new THREE.CircleGeometry(0.7, 40), std("#5a6470", 0.5, 0.6)); rej.position.set(0, 1.15, 1.31); g.add(rej);
+  sombra(g); obst.push({x: 2.6, z: ZP - 6.8, r: 2}); }
+const luzSopl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 14), new THREE.MeshStandardMaterial({color: "#ff3030", emissive: "#ff2020", emissiveIntensity: 2.2}));
+luzSopl.position.set(3.9, 2.0, ZP - 5.45); escena.add(luzSopl);
+const helice = new THREE.Group(); helice.position.set(2.6, 1.15, ZP - 5.46); escena.add(helice);
+for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.6, 0.04, 2, 0.02), M.metal); a.position.y = 0.32; const p = new THREE.Group(); p.rotation.z = i * Math.PI / 2; p.add(a); helice.add(p); }
+etiqueta("SOPLADORES", 2.6, 3.3, ZP - 6.8, 2.6, "#1d1530", "#ffc61a");
 // 5 sedimentador secundario
-ptar.barredor2 = paredCirc(8.6, ZP, 2.7); ptar.secundario = aguaCirc(8.6, ZP, 2.6, COL.mezcla);
+{ const t = tanqueCirc(8.6, ZP, 2.7); ptar.secundario = t.agua; ptar.barredor2 = t.barredor; ptar.secundario.material.color.copy(COL.mezcla); }
 // 6 desinfeccion UV
-paredRect(12.8, ZP, 1.8, 6); ptar.uv = aguaRect(12.8, ZP, 1.5, 5.7, COL.mezcla);
+ptar.uv = pileta(12.8, ZP, 1.8, 6); ptar.uv.material.color.copy(COL.mezcla);
 const lamparas = [];
-for (let i = -2; i <= 2; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 8), new THREE.MeshBasicMaterial({color: "#5a4a70"})); l.rotation.z = Math.PI / 2; l.position.set(12.8, 1.35, ZP + i * 1.05); escena.add(l); lamparas.push(l); }
-// tuberias entre etapas y descarga al rio
-const tubo = (x1, z1, x2, z2, y = 0.95) => { const len = Math.hypot(x2 - x1, z2 - z1); const t = cil(M.metal, 0.22, 0.22, len, (x1 + x2) / 2, y, (z1 + z2) / 2, 10); t.rotation.z = Math.PI / 2; t.rotation.y = -Math.atan2(z2 - z1, x2 - x1); return t; };
-tubo(-11, ZP, -9.5, ZP); tubo(-7.7, ZP, -6.7, ZP); tubo(-1.3, ZP, 0.1, ZP); tubo(5.1, ZP, 5.9, ZP); tubo(11.3, ZP, 11.9, ZP);
-tubo(13.7, ZP, 24, ZP, 0.5);
-// letreros de etapas (se muestran en la cinematica)
-const etapas = [
-  {n: "Rejas", x: -12}, {n: "Desarenador", x: -8.6}, {n: "Sedimentador primario", x: -4}, {n: "Reactor biológico", x: 2.6}, {n: "Sedimentador secundario", x: 8.6}, {n: "Desinfección UV", x: 12.8}
+for (let i = -2; i <= 2; i++) { const l = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 1.3, 6, 12), new THREE.MeshStandardMaterial({color: "#7a6a90", emissive: "#000000", emissiveIntensity: 0, roughness: 0.3})); l.rotation.z = Math.PI / 2; l.position.set(12.8, 1.38, ZP + i * 1.05); escena.add(l); lamparas.push(l); }
+// tuberias con curvas suaves
+function tubo(pts, r = 0.2) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 40, r, 14, false), M.tubo); sombra(m); escena.add(m); return m; }
+tubo([[-11, 0.95, ZP], [-9.5, 0.95, ZP]]); tubo([[-7.7, 0.95, ZP], [-6.75, 0.95, ZP]]); tubo([[-1.25, 0.95, ZP], [0.1, 0.95, ZP]]);
+tubo([[5.1, 0.95, ZP], [5.85, 0.95, ZP]]); tubo([[11.35, 0.95, ZP], [11.9, 0.95, ZP]]);
+tubo([[13.7, 0.9, ZP], [16, 0.5, ZP], [20, 0.35, ZP + 0.5], [24.5, 0.3, ZP + 1]], 0.26);
+// carteles de cada etapa (siempre visibles para entender la planta)
+const ETAPAS = [
+  {n: "1 REJAS", x: -12}, {n: "2 DESARENADOR", x: -8.6}, {n: "3 SEDIMENTADOR", x: -4}, {n: "4 REACTOR", x: 2.6}, {n: "5 CLARIFICADOR", x: 8.6}, {n: "6 LUZ UV", x: 12.8}
 ];
-etapas.forEach(e => {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: textoTex(e.n.toUpperCase(), "#fffdf4", "#1d1530", 640, 110, e.n.length > 14 ? 26 : 32), depthTest: false}));
-  s.scale.set(2.9, 0.5, 1); s.position.set(e.x, 3.1, ZP - 1.5); s.visible = false; s.renderOrder = 5; escena.add(s); e.cartel = s;
-});
-// peces muertos y peces vivos
-const pecesMuertos = [], pecesVivos = [];
-function pez(m, x, z) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), m); b.scale.set(1.4, 0.5, 0.6); g.add(b); const c = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.5, 4), m); c.rotation.z = Math.PI / 2; c.position.x = -0.75; g.add(c); g.position.set(x, 0.2, z); escena.add(g); return g; }
-for (let i = 0; i < 7; i++) { const p = pez(M.pezMuerto, 26 + rnd() * 8, -30 + rnd() * 40); p.rotation.x = Math.PI; pecesMuertos.push(p); }
-for (let i = 0; i < 8; i++) { const p = pez(M.pez, 26 + rnd() * 8, -40 + rnd() * 60); p.visible = false; p.userData.fase = rnd() * 6; pecesVivos.push(p); }
-// vecina
-const vecina = new THREE.Group(); vecina.position.set(3, 0, 15); escena.add(vecina);
-{ const f = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.6, 10), toon("#c2185b")); f.position.y = 0.8; f.castShadow = true; vecina.add(f);
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), M.piel); h.position.y = 1.85; h.castShadow = true; vecina.add(h);
-  const pelo = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon("#2b1a10")); pelo.position.y = 1.9; vecina.add(pelo);
-  const som = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.08, 18), toon("#f4d35e")); som.position.y = 2.32; vecina.add(som);
-  const cop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.42, 16), toon("#f4d35e")); cop.position.y = 2.55; vecina.add(cop);
-  const cin = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.09, 16), toon("#6400c3")); cin.position.y = 2.4; vecina.add(cin);
-  for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), toon("#1d1530")); o.position.set(0.14 * s, 1.86, 0.38); vecina.add(o); } }
-const excl = new THREE.Sprite(new THREE.SpriteMaterial({map: textoTex("!", "#fffdf4", "#e53935", 128, 128, 80), depthTest: false})); excl.scale.set(0.9, 0.9, 1); excl.position.set(0, 3.5, 0); vecina.add(excl);
-obst.push({x: 3, z: 15, r: 0.9});
-// operador
-const operador = new THREE.Group(); operador.position.set(-1.8, 0, -15.6); escena.add(operador);
-{ const f = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 1.4, 10), toon("#1e88e5")); f.position.y = 0.9; f.castShadow = true; operador.add(f);
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), M.piel); h.position.y = 1.95; operador.add(h);
-  const c = new THREE.Mesh(new THREE.SphereGeometry(0.43, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.amarillo); c.position.y = 2.02; operador.add(c); }
-obst.push({x: -1.8, z: -15.6, r: 0.8});
-// marcador de objetivo
-const flecha = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), new THREE.MeshBasicMaterial({color: "#ffcc33"}));
-flecha.rotation.x = Math.PI; flecha.position.set(0, 4.2, -14.2); escena.add(flecha);
+ETAPAS.forEach(e => { e.cartel = etiqueta(e.n, e.x, 3.6, ZP - 3.2, 2.3); e.cartel.material.opacity = 0.0; });
+// aviso de falla sobre el reactor
+const aviso = etiqueta("⚠ SIN OXÍGENO", 2.6, 4.4, ZP, 3.6, "#ff4b4b", "#fff"); aviso.visible = false;
+const anillo = new THREE.Mesh(new THREE.TorusGeometry(4.9, 0.12, 10, 80), new THREE.MeshStandardMaterial({color: "#ff3b3b", emissive: "#ff2020", emissiveIntensity: 1.6}));
+anillo.rotation.x = Math.PI / 2; anillo.scale.set(1, 1.55, 1); anillo.position.set(2.6, 1.6, ZP); anillo.visible = false; escena.add(anillo);
 
-/* ---------- jugador ---------- */
-const jug = new THREE.Group(); jug.position.set(0, 0, 19); escena.add(jug);
-const piernas = [];
-{ for (const s of [-1, 1]) { const p = new THREE.Group(); p.position.set(0.22 * s, 0.9, 0); const pm = new THREE.Mesh(geoCaja, M.pant); pm.scale.set(0.32, 0.9, 0.36); pm.position.y = -0.45; pm.castShadow = true; p.add(pm); jug.add(p); piernas.push(p); }
-  const torso = new THREE.Mesh(geoCaja, M.chaleco); torso.scale.set(0.95, 0.95, 0.6); torso.position.y = 1.35; torso.castShadow = true; jug.add(torso);
-  const franja = new THREE.Mesh(geoCaja, toon("#fff59d")); franja.scale.set(0.97, 0.1, 0.62); franja.position.y = 1.25; jug.add(franja);
-  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), M.piel); cab.position.y = 2.15; cab.castShadow = true; jug.add(cab);
-  const casco = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.casco); casco.position.y = 2.22; jug.add(casco);
-  const visera = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 18), M.casco); visera.position.set(0, 2.22, 0.1); jug.add(visera);
-  for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), toon("#1d1530")); o.position.set(0.15 * s, 2.18, 0.38); jug.add(o); } }
+/* ---------- peces ---------- */
+const pecesMuertos = [], pecesVivos = [];
+function pez(m, x, z) {
+  const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14), m); b.scale.set(1.45, 0.62, 0.5); g.add(b);
+  const c = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 16), m); c.rotation.z = Math.PI / 2; c.position.x = -0.8; c.scale.set(1, 1, 0.35); g.add(c);
+  const o = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), M.ojo); o.position.set(0.45, 0.07, 0.18); g.add(o);
+  g.position.set(x, 0.25, z); sombra(g); escena.add(g); return g;
+}
+for (let i = 0; i < 7; i++) { const p = pez(M.pezMuerto, RIO_X - 4 + rnd() * 8, -30 + rnd() * 40); p.rotation.x = Math.PI; pecesMuertos.push(p); }
+for (let i = 0; i < 9; i++) { const p = pez(M.pez, RIO_X - 4 + rnd() * 8, -40 + rnd() * 60); p.visible = false; p.userData.fase = rnd() * 6; pecesVivos.push(p); }
+
+/* ---------- personajes redondeados ---------- */
+function persona(opc) {
+  const g = new THREE.Group(); const partes = {};
+  for (const s of [-1, 1]) {
+    const p = new THREE.Group(); p.position.set(0.2 * s, 0.95, 0);
+    const pierna = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.6, 6, 14), opc.pant); pierna.position.y = -0.45; p.add(pierna);
+    const bota = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.18, 0.42, 2, 0.07), M.bota); bota.position.set(0, -0.86, 0.05); p.add(bota);
+    g.add(p); partes["p" + s] = p;
+    const b = new THREE.Group(); b.position.set(0.55 * s, 1.75, 0);
+    const brazo = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.55, 6, 12), opc.brazo || M.camisa); brazo.position.y = -0.35; b.add(brazo);
+    const mano = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), M.piel); mano.position.y = -0.72; b.add(mano);
+    g.add(b); partes["b" + s] = b;
+  }
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.5, 8, 18), opc.torso); torso.position.y = 1.5; torso.scale.set(1, 1, 0.72); g.add(torso);
+  if (opc.franja) { const f = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.035, 8, 30), M.refl); f.rotation.x = Math.PI / 2; f.scale.set(1, 0.72, 1); f.position.y = 1.4; g.add(f); }
+  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.4, 28, 20), M.piel); cab.position.y = 2.38; g.add(cab);
+  for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), M.ojo); o.position.set(0.14 * s, 2.42, 0.36); g.add(o); }
+  const boca = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 16, Math.PI), M.ojo); boca.position.set(0, 2.3, 0.37); boca.rotation.z = Math.PI; g.add(boca);
+  if (opc.casco) {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(0.44, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), opc.casco); c.position.y = 2.46; g.add(c);
+    const v = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 28), opc.casco); v.position.set(0, 2.47, 0.08); g.add(v);
+  }
+  if (opc.pelo) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.43, 24, 14, 0, Math.PI * 2, 0, Math.PI / 1.8), opc.pelo); p.position.y = 2.42; p.rotation.x = -0.2; g.add(p);
+    const tr = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.55, 4, 10), opc.pelo); tr.position.set(0, 2.1, -0.36); g.add(tr); }
+  if (opc.sombrero) { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 32), opc.sombrero); a.position.y = 2.7; g.add(a);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.45, 28), opc.sombrero); c.position.y = 2.94; g.add(c);
+    const ci = new THREE.Mesh(new THREE.CylinderGeometry(0.425, 0.425, 0.1, 28), std("#6400c3", 0.6)); ci.position.y = 2.77; g.add(ci); }
+  if (opc.falda) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.1, 28, 1, true), opc.falda); f.position.y = 0.95; f.material.side = THREE.DoubleSide; g.add(f); }
+  sombra(g); g.userData.partes = partes; escena.add(g); return g;
+}
+const jug = persona({torso: M.chaleco, pant: M.pant, casco: M.casco, franja: true, brazo: M.camisa});
+jug.position.set(0, 0, 19);
+const vecina = persona({torso: std("#c2185b", 0.7), pant: std("#5d3a1a"), falda: std("#7b1fa2", 0.8), pelo: std("#2b1a10", 0.6), sombrero: std("#f3d26b", 0.8), brazo: std("#c2185b", 0.7)});
+vecina.position.set(3, 0, 15); obst.push({x: 3, z: 15, r: 0.9});
+const excl = etiqueta("!", 0, 3.9, 0, 0.9, "#ffffff", "#e53935"); escena.remove(excl); excl.scale.set(0.8, 0.8, 1); vecina.add(excl);
+const operador = persona({torso: std("#1e88e5", 0.6), pant: M.pant, casco: M.amarillo, brazo: std("#1e88e5", 0.6)});
+operador.position.set(-1.9, 0, -15.6); operador.rotation.y = 0.5; obst.push({x: -1.9, z: -15.6, r: 0.8});
+// marcador de objetivo y circulo en el suelo
+const flecha = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 24), new THREE.MeshStandardMaterial({color: "#ffc61a", emissive: "#ffb000", emissiveIntensity: 0.8}));
+flecha.rotation.x = Math.PI; flecha.position.set(0, 4.4, -14.6); escena.add(flecha);
+const meta = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.75, 48), new THREE.MeshBasicMaterial({color: "#ffc61a", transparent: true, opacity: 0.8})); meta.rotation.x = -Math.PI / 2; meta.position.set(0, 0.13, -14.6); escena.add(meta);
+const destinoAro = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), new THREE.MeshBasicMaterial({color: "#ffffff", transparent: true, opacity: 0})); destinoAro.rotation.x = -Math.PI / 2; destinoAro.position.y = 0.14; escena.add(destinoAro);
 
 /* ---------- particulas renderizadas en Blender ---------- */
-const cargador = new THREE.TextureLoader();
-const T = {};
+const cargador = new THREE.TextureLoader(), T = {};
 ["burbuja", "floculo", "gota_sucia", "gota_limpia", "destello", "basura"].forEach(n => { T[n] = cargador.load(`img/p3d/${n}.png`); T[n].colorSpace = THREE.SRGBColorSpace; });
 const parts = [];
 function particula(tex, x, y, z, s, v, vida, extra = {}) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false}));
-  sp.position.set(x, y, z); sp.scale.set(s, s, 1); escena.add(sp);
-  parts.push({sp, v, vida, t: 0, s, ...extra}); return sp;
+  sp.position.set(x, y, z); sp.scale.set(s, s, 1); escena.add(sp); parts.push({sp, v, vida, t: 0, s, ...extra}); return sp;
 }
+const RUTA = new THREE.CatmullRomCurve3([[-13.6, 1.35, ZP], [-12, 1.35, ZP], [-8.6, 1.35, ZP], [-4, 1.35, ZP], [2.6, 1.35, ZP], [8.6, 1.35, ZP], [12.8, 1.35, ZP], [16, 0.9, ZP], [24.5, 0.5, ZP + 1], [RIO_X, 0.35, ZP + 5]].map(a => new THREE.Vector3(...a)));
 function actualizarParticulas(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.t += dt;
-    if (p.ruta) { // gota que viaja por la planta
-      p.u += dt * p.vel; const q = puntoRuta(p.u); p.sp.position.set(q.x, q.y, q.z);
-      if (p.u > 0.62 && !p.cambio) { p.sp.material.map = T.gota_limpia; p.sp.material.needsUpdate = true; p.cambio = true; }
-      if (p.u >= 1) { escena.remove(p.sp); p.sp.material.dispose(); parts.splice(i, 1); }
-      continue;
-    }
-    p.sp.position.addScaledVector(p.v, dt);
-    if (p.gira) p.sp.material.rotation += dt * p.gira;
+    if (p.ruta) { p.u += dt * p.vel; const q = RUTA.getPointAt(Math.min(1, p.u)); p.sp.position.set(q.x, q.y + Math.sin(p.t * 6) * 0.05, q.z + p.dz);
+      if (p.u > 0.6 && !p.cambio) { p.sp.material.map = T.gota_limpia; p.sp.material.needsUpdate = true; p.cambio = true; }
+      if (p.u >= 1) { escena.remove(p.sp); p.sp.material.dispose(); parts.splice(i, 1); } continue; }
+    p.sp.position.addScaledVector(p.v, dt); if (p.gira) p.sp.material.rotation += dt * p.gira;
     const k = p.t / p.vida; p.sp.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.6) / 0.4);
     if (p.crece) { const s = p.s * (0.6 + k * 0.8); p.sp.scale.set(s, s, 1); }
     if (p.t >= p.vida) { escena.remove(p.sp); p.sp.material.dispose(); parts.splice(i, 1); }
   }
 }
-// ruta del agua: entra a las rejas y sale al rio
-const RUTA = [[-13.5, 1.3, ZP], [-12, 1.3, ZP], [-8.6, 1.3, ZP], [-4, 1.3, ZP], [2.6, 1.3, ZP], [8.6, 1.3, ZP], [12.8, 1.3, ZP], [24, 0.6, ZP], [30, 0.3, ZP + 4]].map(a => new THREE.Vector3(...a));
-const curva = new THREE.CatmullRomCurve3(RUTA);
-const puntoRuta = u => curva.getPointAt(Math.min(1, u));
 
 /* ---------- interfaz ---------- */
 let estado = "inicio", nombre = "Ingeniero", tiempo = 0, sopladores = false, rioLimpio = 0;
-const teclas = {};
-let destino = null;
+const teclas = {}; let destino = null;
 const dlg = {cola: [], fin: null, escr: null};
 function decir(lineas, alFinal) { dlg.cola = lineas.slice(); dlg.fin = alFinal; $("dialogo").classList.remove("oculto"); siguiente(); }
 function siguiente() {
@@ -355,16 +470,15 @@ function siguiente() {
   if (!dlg.cola.length) { $("dialogo").classList.add("oculto"); const f = dlg.fin; dlg.fin = null; if (f) f(); return; }
   const [quien, txt] = dlg.cola.shift(); dlg.actual = txt; $("dlgQuien").textContent = quien;
   const el = $("dlgTxt"); el.textContent = ""; let i = 0;
-  dlg.escr = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(dlg.escr); dlg.escr = null; } }, 22);
+  dlg.escr = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(dlg.escr); dlg.escr = null; } }, 20);
 }
 $("dialogo").addEventListener("click", siguiente);
-function objetivo(t) { $("objTxt").textContent = t; }
-
+const objetivo = t => { $("objTxt").textContent = t; };
 const PAR = [
-  {k: "od", n: "Oxígeno en el reactor", u: "mg/L", lim: 2, max: 3.5, mayor: true, v0: 0.3, v1: 2.6, txt: "Las bacterias necesitan 2 mg/L o más"},
-  {k: "dbo", n: "DBO5 (materia orgánica)", u: "mg/L", lim: 100, max: 260, v0: 210, v1: 22, txt: "Límite: 100 mg/L"},
-  {k: "sst", n: "Sólidos suspendidos", u: "mg/L", lim: 150, max: 260, v0: 190, v1: 28, txt: "Límite: 150 mg/L"},
-  {k: "col", n: "Coliformes", u: "NMP/100 mL", lim: 10000, max: 1e6, log: true, v0: 900000, v1: 700, txt: "Límite: 10 000 NMP/100 mL"}
+  {k: "od", n: "Oxígeno en el reactor", u: "mg/L", lim: 2, max: 3.5, mayor: true, v0: 0.3, v1: 2.6, txt: "Las bacterias necesitan 2 o más"},
+  {k: "dbo", n: "Materia orgánica (DBO5)", u: "mg/L", lim: 100, max: 260, v0: 210, v1: 22, txt: "Debe ser 100 o menos"},
+  {k: "sst", n: "Sólidos (SST)", u: "mg/L", lim: 150, max: 260, v0: 190, v1: 28, txt: "Debe ser 150 o menos"},
+  {k: "col", n: "Microbios (coliformes)", u: "NMP/100 mL", lim: 10000, max: 1e6, log: true, v0: 900000, v1: 700, txt: "Debe ser 10 000 o menos"}
 ];
 const val = {}; PAR.forEach(p => val[p.k] = p.v0);
 function pintarPanel() {
@@ -372,7 +486,7 @@ function pintarPanel() {
     const v = val[p.k], ok = p.mayor ? v >= p.lim : v <= p.lim;
     const f = x => p.log ? Math.log10(Math.max(1, x)) / Math.log10(p.max) : x / p.max;
     const fmt = p.log ? Math.round(v).toLocaleString("es-PE") : (p.k === "od" ? v.toFixed(1) : Math.round(v));
-    return `<div class="par${ok ? " ok" : ""}"><div class="fila"><span>${p.n}</span><span>${fmt}<span class="est">${ok ? "SÍ" : "NO"}</span></span></div><div class="barra"><i style="width:${Math.min(100, f(v) * 100)}%"></i><u style="left:${Math.min(100, f(p.lim) * 100)}%"></u></div><small>${p.txt}</small></div>`;
+    return `<div class="par${ok ? " ok" : ""}"><div class="fila"><span>${p.n}</span><span>${fmt} <span class="est">${ok ? "CUMPLE" : "NO CUMPLE"}</span></span></div><div class="barra"><i style="width:${Math.min(100, f(v) * 100)}%"></i><u style="left:${Math.min(100, f(p.lim) * 100)}%"></u></div><small>${p.txt}</small></div>`;
   }).join("");
 }
 
@@ -380,15 +494,19 @@ function pintarPanel() {
 addEventListener("keydown", e => {
   teclas[e.key.toLowerCase()] = true;
   if ((e.key === " " || e.key === "Enter") && !$("dialogo").classList.contains("oculto")) { e.preventDefault(); siguiente(); }
-  if ((e.key === " " || e.key === "Enter") && !$("accion").classList.contains("oculto")) { e.preventDefault(); revisar(); }
+  else if ((e.key === " " || e.key === "Enter") && !$("accion").classList.contains("oculto")) { e.preventDefault(); revisar(); }
 });
 addEventListener("keyup", e => { teclas[e.key.toLowerCase()] = false; });
 const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
 lienzo.addEventListener("pointerdown", e => {
   if (estado !== "caminar") return;
   pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camara);
-  const h = ray.intersectObject(suelo)[0]; if (h) destino = h.point.clone();
+  const h = ray.intersectObject(suelo)[0]; if (h) { destino = h.point.clone(); destinoAro.position.set(destino.x, 0.14, destino.z); destinoAro.material.opacity = 0.9; }
 });
+function animarCaminar(g, vel, t) {
+  const P = g.userData.partes, a = Math.sin(t * 11) * 0.65 * vel;
+  P["p-1"].rotation.x = a; P["p1"].rotation.x = -a; P["b-1"].rotation.x = -a * 0.8; P["b1"].rotation.x = a * 0.8;
+}
 function mover(dt) {
   let dx = 0, dz = 0;
   if (teclas["arrowup"] || teclas["w"]) dz -= 1; if (teclas["arrowdown"] || teclas["s"]) dz += 1;
@@ -397,34 +515,31 @@ function mover(dt) {
   else if (destino) { dx = destino.x - jug.position.x; dz = destino.z - jug.position.z; if (Math.hypot(dx, dz) < 0.3) { destino = null; dx = dz = 0; } }
   const l = Math.hypot(dx, dz);
   if (l > 0) {
-    const vel = 7 * dt; jug.position.x += dx / l * vel; jug.position.z += dz / l * vel;
-    jug.rotation.y = Math.atan2(dx, dz);
-    piernas[0].rotation.x = Math.sin(tiempo * 12) * 0.6; piernas[1].rotation.x = -Math.sin(tiempo * 12) * 0.6;
-    jug.position.y = Math.abs(Math.sin(tiempo * 12)) * 0.08;
-  } else { piernas[0].rotation.x *= 0.8; piernas[1].rotation.x *= 0.8; jug.position.y = 0; }
-  for (const o of obst) { if (!o.r) continue; const ox = jug.position.x - o.x, oz = jug.position.z - o.z, d = Math.hypot(ox, oz), r = o.r + 0.45; if (d < r && d > 0.001) { jug.position.x = o.x + ox / d * r; jug.position.z = o.z + oz / d * r; } }
-  jug.position.x = Math.max(-58, Math.min(22.5, jug.position.x)); jug.position.z = Math.max(-34, Math.min(40, jug.position.z));
-  // dentro de la PTAR solo se entra por la puerta
-  if (jug.position.z < -12.6 && jug.position.z > -13.6 && Math.abs(jug.position.x) > 2) jug.position.z = -12.6;
+    const v = 6.5 * dt; jug.position.x += dx / l * v; jug.position.z += dz / l * v;
+    const ang = Math.atan2(dx, dz); let d = ang - jug.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); jug.rotation.y += d * Math.min(1, dt * 12);
+    animarCaminar(jug, 1, tiempo); jug.position.y = Math.abs(Math.sin(tiempo * 11)) * 0.06;
+  } else { animarCaminar(jug, 0, tiempo); jug.position.y = 0; }
+  for (const o of obst) { const ox = jug.position.x - o.x, oz = jug.position.z - o.z, d = Math.hypot(ox, oz), r = o.r + 0.45; if (d < r && d > 0.001) { jug.position.x = o.x + ox / d * r; jug.position.z = o.z + oz / d * r; } }
+  jug.position.x = Math.max(-50, Math.min(22.5, jug.position.x)); jug.position.z = Math.max(-34, Math.min(42, jug.position.z));
+  if (jug.position.z < -12.4 && jug.position.z > -13.6 && Math.abs(jug.position.x) > 2.3) jug.position.z = -12.4;
 }
-const camObj = new THREE.Vector3(), camMira = new THREE.Vector3();
+const camMira = new THREE.Vector3(), camObj = new THREE.Vector3();
 let camAnim = null;
 function camaraA(pos, mira, dur = 2) { camAnim = {p0: camara.position.clone(), m0: camMira.clone(), p1: pos.clone(), m1: mira.clone(), t: 0, dur}; }
-const suave = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const suave = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /* ---------- historia ---------- */
 function empezar() {
   nombre = ($("nombre").value || "").trim().slice(0, 16) || "Ingeniero";
   try { localStorage.setItem("ra-nombre", nombre); } catch (e) {}
   $("inicio").classList.add("oculto"); $("hud").classList.remove("oculto");
-  estado = "dialogo"; objetivo("Habla con la vecina.");
-  camara.position.set(jug.position.x, 13, jug.position.z + 12); camMira.copy(jug.position);
+  estado = "dialogo"; objetivo("Habla con la vecina Rosa.");
   decir([
     ["VECINA ROSA", `¡${nombre}! Qué bueno que llegaste.`],
-    ["VECINA ROSA", "Desde ayer el río huele horrible y aparecieron peces muertos en la orilla."],
-    ["VECINA ROSA", "Toda el agua del desagüe de la ciudad pasa por la PTAR antes de volver al río. ¡Algo está fallando allí!"],
-    ["TÚ", "Soy especialista en plantas de tratamiento. Voy a revisarla ahora mismo."]
-  ], () => { estado = "caminar"; excl.visible = false; objetivo("Ve a la PTAR: sigue la flecha amarilla."); });
+    ["VECINA ROSA", "Desde ayer el río huele horrible y hay peces muertos en la orilla."],
+    ["VECINA ROSA", "El agua del desagüe de toda la ciudad pasa por la PTAR, la planta que la limpia antes de devolverla al río. ¡Algo falla allí!"],
+    ["TÚ", "Soy especialista en plantas de tratamiento. ¡Voy a revisarla!"]
+  ], () => { estado = "caminar"; excl.visible = false; objetivo("Camina hasta la PTAR: sigue la flecha amarilla."); });
 }
 $("empezar").addEventListener("click", empezar);
 $("nombre").addEventListener("keydown", e => { if (e.key === "Enter") empezar(); });
@@ -432,128 +547,140 @@ try { const n = localStorage.getItem("ra-nombre"); if (n) $("nombre").value = n;
 
 function revisar() {
   if (estado !== "caminar") return;
-  estado = "diag"; $("accion").classList.add("oculto"); destino = null; flecha.visible = false;
-  objetivo("Encuentra la falla de la PTAR.");
-  jug.position.set(0, 0, -16.6); jug.rotation.y = Math.PI;
-  camaraA(new THREE.Vector3(2.6, 17, ZP + 15), new THREE.Vector3(2.6, 0, ZP), 2.2);
+  estado = "diag"; $("accion").classList.add("oculto"); destino = null; flecha.visible = false; meta.visible = false;
+  objetivo("Descubre qué falla en la PTAR.");
+  jug.position.set(0.6, 0, -16.4); jug.rotation.y = Math.PI;
+  ETAPAS.forEach(e => e.cartel.material.opacity = 1);
+  camaraA(new THREE.Vector3(1, 19, ZP + 17), new THREE.Vector3(1, 0, ZP), 2.4);
   $("panel").classList.remove("oculto"); pintarPanel();
-  setTimeout(() => decir([
-    ["OPERADOR", `Ingeniero(a) ${nombre}, mira el monitoreo: el agua que sale de la planta no cumple los límites.`],
-    ["OPERADOR", "El reactor biológico está oscuro y huele a podrido. Anoche hubo un corte de luz y los sopladores se apagaron."],
-    ["TÚ", "Sin aire, las bacterias que se comen la suciedad del agua no pueden respirar… ¡por eso el agua sale sucia!"]
-  ], preguntar), 1600);
+  setTimeout(() => { aviso.visible = true; anillo.visible = true; decir([
+    ["OPERADOR", `Ingeniero(a) ${nombre}: mira el panel de la derecha. El agua que sale de la planta NO CUMPLE los límites.`],
+    ["OPERADOR", "Fíjate en el tanque 4, el reactor: está oscuro y casi no tiene burbujas. Anoche hubo un corte de luz y los sopladores se apagaron."],
+    ["TÚ", "En el reactor viven bacterias que se comen la suciedad del agua. Sin aire no pueden respirar… ¡por eso el agua sale sucia!"]
+  ], preguntar); }, 2200);
 }
 $("accion").addEventListener("click", revisar);
 
 function preguntar() {
   const ops = [
-    {t: "Echar mucho cloro al reactor biológico", ok: false, r: "El cloro mataría a las bacterias que limpian el agua. Sin ellas, la planta deja de funcionar. Piensa otra opción."},
-    {t: "Reparar el tablero eléctrico y encender los sopladores para airear el reactor", ok: true},
-    {t: "Desviar el agua directo al río mientras tanto", ok: false, r: "¡Eso contaminaría todavía más el río y está prohibido! El agua siempre debe tratarse antes de volver al río."}
+    {t: "Echar mucho cloro al reactor", ok: false, r: "El cloro mataría a las bacterias que limpian el agua. ¡Sin ellas la planta deja de funcionar! Piensa otra opción."},
+    {t: "Reparar el tablero y encender los sopladores para dar aire al reactor", ok: true},
+    {t: "Mandar el agua directo al río mientras tanto", ok: false, r: "¡Eso contaminaría todavía más el río y está prohibido! El agua siempre debe limpiarse antes de volver al río."}
   ];
   const box = $("opciones"); box.classList.remove("oculto");
-  box.innerHTML = `<div class="preg">¿Qué harías para solucionar el problema?</div>` + ops.map((o, i) => `<button type="button" data-i="${i}"><span>${"ABC"[i]}</span>${o.t}</button>`).join("");
+  box.innerHTML = `<div class="preg">¿Qué harías para solucionarlo?</div>` + ops.map((o, i) => `<button type="button" data-i="${i}"><span>${"ABC"[i]}</span>${o.t}</button>`).join("");
   box.querySelector("button").focus();
   box.onclick = e => {
-    const b = e.target.closest("button"); if (!b) return; const o = ops[+b.dataset.i];
-    box.classList.add("oculto");
-    if (o.ok) decir([["TÚ", "¡Manos a la obra! Reparo el tablero y enciendo los sopladores."]], cinematica);
+    const b = e.target.closest("button"); if (!b) return; const o = ops[+b.dataset.i]; box.classList.add("oculto");
+    if (o.ok) decir([["TÚ", "¡Manos a la obra! Reparo el tablero eléctrico y enciendo los sopladores."]], cinematica);
     else decir([["OPERADOR", o.r]], preguntar);
   };
 }
 
-/* ---------- cinematica: la PTAR funcionando ---------- */
+/* ---------- cinematica ---------- */
 const lerpC = (mat, a, b, k) => mat.color.copy(a).lerp(b, k);
 const PASOS = [
-  {t: "Sopladores encendidos", x: "Los sopladores empujan aire al fondo del reactor. ¡Mira las burbujas!", cam: [2.6, 9, ZP + 9], mira: [2.6, 1, ZP - 1], dur: 4.5, ini: () => { sopladores = true; luzSopl.material.color.set("#2ee86a"); }},
-  {t: "1. Rejas", x: "El agua del desagüe entra a la planta. Las rejas atrapan plásticos y basura grande.", cam: [-12, 6, ZP + 6.5], mira: [-12, 1, ZP], dur: 4.2, etapa: 0},
-  {t: "2. Desarenador", x: "El agua pasa más lento y la arena y las piedritas se asientan en el fondo.", cam: [-8.6, 6, ZP + 7], mira: [-8.6, 1, ZP], dur: 4, etapa: 1},
-  {t: "3. Sedimentador primario", x: "Los sólidos más pesados bajan y forman lodo, que el barredor amarillo junta.", cam: [-4, 7, ZP + 7.5], mira: [-4, 1, ZP], dur: 4.2, etapa: 2},
-  {t: "4. Reactor biológico", x: "Con oxígeno, millones de bacterias se comen la materia orgánica. ¡El agua se va aclarando!", cam: [2.6, 7, ZP + 8], mira: [2.6, 1, ZP], dur: 5.5, etapa: 3},
-  {t: "5. Sedimentador secundario", x: "Las bacterias se juntan en flóculos de lodo y se hunden. Arriba queda agua clara.", cam: [8.6, 7, ZP + 7.5], mira: [8.6, 1, ZP], dur: 4.6, etapa: 4},
-  {t: "6. Desinfección UV", x: "La luz ultravioleta elimina los microbios que causan enfermedades.", cam: [12.8, 6, ZP + 6.5], mira: [12.8, 1, ZP], dur: 4.2, etapa: 5},
-  {t: "El río se recupera", x: "El agua tratada vuelve al río cumpliendo los límites. ¡Los peces regresan!", cam: [22, 10, ZP + 16], mira: [30, 0, ZP + 4], dur: 6, etapa: 6}
+  {t: "¡Sopladores encendidos!", x: "Los sopladores mandan aire por tubos al fondo del reactor. Mira cómo suben las burbujas.", cam: [9, 10, ZP + 3], mira: [2.6, 1, ZP - 3], dur: 5, tira: 3, ini: () => { sopladores = true; luzSopl.material.color.set("#22e86a"); luzSopl.material.emissive.set("#19d45c"); aviso.visible = false; anillo.visible = false; }},
+  {t: "1. Rejas", x: "El agua del desagüe entra a la planta. Las rejas atrapan plásticos y basura grande.", cam: [-11, 8, ZP + 10], mira: [-11.5, 1, ZP - 0.5], dur: 4.8, etapa: 0},
+  {t: "2. Desarenador", x: "El agua va más lento y la arena y las piedritas caen al fondo.", cam: [-8, 8, ZP + 10.5], mira: [-8.6, 1, ZP - 0.5], dur: 4.5, etapa: 1},
+  {t: "3. Sedimentador primario", x: "La suciedad más pesada se hunde y forma lodo. El puente amarillo la barre.", cam: [-3.5, 9, ZP + 11], mira: [-4, 1, ZP - 0.5], dur: 4.8, etapa: 2},
+  {t: "4. Reactor biológico", x: "Con aire, millones de bacterias se comen la materia orgánica. ¡El agua se va aclarando!", cam: [3, 10, ZP + 12.5], mira: [2.6, 1, ZP - 0.5], dur: 6, etapa: 3},
+  {t: "5. Clarificador", x: "Las bacterias se juntan en grumos de lodo y se hunden. Arriba queda el agua clara.", cam: [8.2, 9, ZP + 11], mira: [8.6, 1, ZP - 0.5], dur: 5, etapa: 4},
+  {t: "6. Desinfección con luz UV", x: "La luz ultravioleta elimina los microbios que causan enfermedades.", cam: [12, 8, ZP + 10], mira: [12.8, 1, ZP - 0.5], dur: 4.6, etapa: 5},
+  {t: "¡El río se recupera!", x: "El agua limpia vuelve al río cumpliendo los límites. ¡Los peces regresan!", cam: [21, 9, ZP + 16], mira: [RIO_X, 0, ZP + 4], dur: 6.5, etapa: 6}
 ];
 let cine = null;
-function cinematica() {
-  estado = "cine"; $("subt").classList.remove("oculto"); objetivo("Mira cómo funciona la PTAR.");
-  cine = {i: -1, t: 0, total: 0}; pasoCine();
-}
+function cinematica() { estado = "cine"; $("subt").classList.remove("oculto"); $("tira").classList.remove("oculto"); objetivo("Mira cómo funciona la PTAR."); cine = {i: -1, t: 0}; pasoCine(); }
+function marcarTira(n) { [...$("tira").children].forEach((li, i) => { li.classList.toggle("act", i === n); li.classList.toggle("hecho", i < n); }); }
 function pasoCine() {
   cine.i++; cine.t = 0;
-  etapas.forEach(e => e.cartel.visible = false);
   if (cine.i >= PASOS.length) return terminar();
-  const p = PASOS[cine.i];
-  $("subtT").textContent = p.t; $("subtX").textContent = p.x;
-  camaraA(new THREE.Vector3(...p.cam), new THREE.Vector3(...p.mira), 1.6);
-  if (p.etapa !== undefined && etapas[p.etapa]) etapas[p.etapa].cartel.visible = true;
+  const p = PASOS[cine.i]; $("subtT").textContent = p.t; $("subtX").textContent = p.x;
+  camaraA(new THREE.Vector3(...p.cam), new THREE.Vector3(...p.mira), 1.8);
+  marcarTira(p.etapa !== undefined ? p.etapa : p.tira);
+  ETAPAS.forEach((e, i) => { const a = i === p.etapa ? 3.4 : 2.1; e.cartel.scale.set(a, a * 150 / 768, 1); e.cartel.material.opacity = i === p.etapa ? 1 : 0.45; });
   if (p.ini) p.ini();
 }
 function actualizarCine(dt) {
   const p = PASOS[cine.i]; cine.t += dt; const k = Math.min(1, cine.t / p.dur);
-  // emisores por etapa
-  if (Math.random() < dt * 9) particula(T.gota_sucia, 0, 0, 0, 0.42, null, 99, {ruta: true, u: 0, vel: 0.07});
-  if (p.etapa === 0 && Math.random() < dt * 3) particula(T.basura, -12 + (Math.random() - 0.5), 1.35, ZP - 2, 0.45, new THREE.Vector3(0, 0, 1.1), 2.2, {gira: 2});
-  if (p.etapa === 1 && Math.random() < dt * 10) particula(T.floculo, -8.6 + (Math.random() - 0.5) * 1.2, 1.25, ZP + (Math.random() - 0.5) * 6, 0.16, new THREE.Vector3(0, -0.25, 0), 1.6);
-  if (p.etapa === 2) { ptar.barredor1.rotation.y += dt * 0.6; if (Math.random() < dt * 8) particula(T.floculo, -4 + (Math.random() - 0.5) * 3.5, 1.25, ZP + (Math.random() - 0.5) * 3.5, 0.3, new THREE.Vector3(0, -0.3, 0), 1.8); }
-  if (p.etapa === 3) { lerpC(ptar.reactor.material, COL.septica, COL.mezcla, k); val.od = 0.3 + (2.6 - 0.3) * k; val.dbo = 210 - (210 - 120) * k; }
-  if (p.etapa === 4) { ptar.barredor2.rotation.y += dt * 0.6; lerpC(ptar.secundario.material, COL.mezcla, COL.clara, k); val.dbo = 120 - (120 - 30) * k; val.sst = 190 - (190 - 30) * k;
-    if (Math.random() < dt * 12) particula(T.floculo, 8.6 + (Math.random() - 0.5) * 3.6, 1.3, ZP + (Math.random() - 0.5) * 3.6, 0.32, new THREE.Vector3(0, -0.45, 0), 1.6); }
-  if (p.etapa === 5) { lamparas.forEach(l => l.material.color.set("#c58bff")); lerpC(ptar.uv.material, COL.mezcla, COL.limpia, k); val.col = Math.round(900000 * Math.pow(700 / 900000, k)); val.dbo = 30 - 8 * k; val.sst = 30 - 2 * k;
+  if (Math.random() < dt * 10) particula(T.gota_sucia, 0, 0, 0, 0.5, null, 99, {ruta: true, u: 0, vel: 0.065, dz: (Math.random() - 0.5) * 0.5});
+  if (p.etapa === 0 && Math.random() < dt * 3) particula(T.basura, -12 + (Math.random() - 0.5), 1.38, ZP - 2.2, 0.5, new THREE.Vector3(0, 0, 1.2), 2.4, {gira: 2});
+  if (p.etapa === 1 && Math.random() < dt * 12) particula(T.floculo, -8.6 + (Math.random() - 0.5) * 1.2, 1.25, ZP + (Math.random() - 0.5) * 6, 0.18, new THREE.Vector3(0, -0.28, 0), 1.6);
+  if (p.etapa === 2 && Math.random() < dt * 8) particula(T.floculo, -4 + (Math.random() - 0.5) * 3.5, 1.25, ZP + (Math.random() - 0.5) * 3.5, 0.32, new THREE.Vector3(0, -0.3, 0), 1.8);
+  if (p.etapa === 3) { lerpC(ptar.reactor.material, COL.septica, COL.mezcla, k); val.od = 0.3 + 2.3 * k; val.dbo = 210 - 90 * k; }
+  if (p.etapa === 4) { lerpC(ptar.secundario.material, COL.mezcla, COL.clara, k); val.dbo = 120 - 90 * k; val.sst = 190 - 160 * k;
+    if (Math.random() < dt * 12) particula(T.floculo, 8.6 + (Math.random() - 0.5) * 3.6, 1.3, ZP + (Math.random() - 0.5) * 3.6, 0.34, new THREE.Vector3(0, -0.45, 0), 1.6); }
+  if (p.etapa === 5) { lamparas.forEach(l => { l.material.emissive.set("#b46bff"); l.material.emissiveIntensity = 3; l.material.color.set("#e2c4ff"); });
+    lerpC(ptar.uv.material, COL.mezcla, COL.limpia, k); val.col = Math.round(900000 * Math.pow(700 / 900000, k)); val.dbo = 30 - 8 * k; val.sst = 30 - 2 * k;
     if (Math.random() < dt * 8) particula(T.destello, 12.8 + (Math.random() - 0.5) * 1.2, 1.5, ZP + (Math.random() - 0.5) * 5, 0.5, new THREE.Vector3(0, 0.6, 0), 1, {crece: true}); }
   if (p.etapa === 6) { rioLimpio = k; pecesMuertos.forEach(f => f.visible = k < 0.4); pecesVivos.forEach(f => f.visible = k > 0.25);
-    if (Math.random() < dt * 10) particula(T.destello, 26 + Math.random() * 8, 0.6, ZP - 8 + Math.random() * 24, 0.6, new THREE.Vector3(0, 0.8, 0), 1.1, {crece: true}); }
-  pintarPanelSuave(dt);
+    if (Math.random() < dt * 10) particula(T.destello, RIO_X - 4 + Math.random() * 8, 0.7, ZP - 8 + Math.random() * 24, 0.6, new THREE.Vector3(0, 0.8, 0), 1.1, {crece: true}); }
+  acumPanel += dt; if (acumPanel > 0.15) { acumPanel = 0; pintarPanel(); }
   if (cine.t >= p.dur) pasoCine();
 }
 let acumPanel = 0;
-function pintarPanelSuave(dt) { acumPanel += dt; if (acumPanel > 0.15) { acumPanel = 0; pintarPanel(); } }
 function terminar() {
-  estado = "fin"; $("subt").classList.add("oculto");
-  PAR.forEach(p => val[p.k] = p.v1); pintarPanel();
-  objetivo("¡La PTAR funciona y el río está limpio!");
+  estado = "fin"; $("subt").classList.add("oculto"); marcarTira(7);
+  PAR.forEach(p => val[p.k] = p.v1); pintarPanel(); objetivo("¡La PTAR funciona y el río está limpio!");
   setTimeout(() => {
     $("finTit").textContent = `¡Felicidades, ${nombre}!`;
-    $("finTxt").textContent = "Como especialista en PTAR encontraste la falla, encendiste los sopladores y la planta volvió a limpiar el agua. El río se recuperó.";
+    $("finTxt").textContent = "Como especialista en PTAR encontraste la falla, encendiste los sopladores y la planta volvió a limpiar el agua. ¡El río se recuperó!";
     $("finRes").innerHTML = PAR.map(p => `<div><b>${p.n}</b>${p.v0.toLocaleString("es-PE")} → <strong>${p.v1.toLocaleString("es-PE")}</strong> ${p.u}</div>`).join("");
     $("final").classList.remove("oculto");
-  }, 1800);
+  }, 2000);
 }
 $("otraVez").addEventListener("click", () => location.reload());
 
 /* ---------- bucle ---------- */
-function tam() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = w < h ? 60 : 45; camara.updateProjectionMatrix(); }
+function tam() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
+  bloom.resolution.set(w / 2, h / 2); camara.aspect = w / h; camara.fov = w < h ? 58 : 42; camara.updateProjectionMatrix();
+}
 addEventListener("resize", tam); tam();
 const reloj = new THREE.Clock();
-camara.position.set(0, 13, 31); camMira.set(0, 0, 19);
+camara.position.set(0, 12, 32); camMira.set(0, 1, 19);
+const rapido = location.search.includes("rapido") ? 4 : 1;
+const aguas = [ptar.rejas, ptar.desarenador, ptar.reactor, ptar.uv];
+aguas.forEach(a => a.userData.base = a.geometry.attributes.position.array.slice());
+function olas(m, amp, t) { const p = m.geometry.attributes.position, b = m.userData.base; for (let i = 0; i < p.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; p.array[i * 3 + 2] = Math.sin(x * 2.2 + t * 2) * amp + Math.cos(y * 1.7 + t * 1.6) * amp; } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+let cuadro = 0;
 function bucle() {
-  const dt = Math.min(0.05, reloj.getDelta()) * (location.search.includes("rapido") ? 4 : 1); tiempo += dt;
+  const dt = Math.min(0.05, reloj.getDelta()) * rapido; tiempo += dt; cuadro++;
   if (estado === "caminar") {
     mover(dt);
-    const cerca = Math.hypot(jug.position.x, jug.position.z + 15) < 4.2;
+    const dist = Math.hypot(jug.position.x, jug.position.z + 14.6), cerca = dist < 3.6;
     $("accion").classList.toggle("oculto", !cerca);
-    if (cerca) objetivo("Estás en la PTAR. Toca «Revisar la PTAR».");
+    objetivo(cerca ? "Llegaste a la PTAR. Toca «Revisar la PTAR»." : `Camina hasta la PTAR: sigue la flecha amarilla (a ${Math.round(dist)} m).`);
   }
-  if (estado === "caminar" || estado === "dialogo") {
-    camObj.set(jug.position.x, 13, jug.position.z + 12);
-    camara.position.lerp(camObj, 1 - Math.pow(0.001, dt)); camMira.lerp(jug.position, 1 - Math.pow(0.001, dt));
+  if (estado === "caminar" || estado === "dialogo" || estado === "inicio") {
+    camObj.set(jug.position.x, 11.5, jug.position.z + 13);
+    camara.position.lerp(camObj, 1 - Math.pow(0.002, dt)); camMira.lerp(new THREE.Vector3(jug.position.x, 1.2, jug.position.z - 1), 1 - Math.pow(0.002, dt));
   }
   if (camAnim) { camAnim.t += dt; const k = suave(Math.min(1, camAnim.t / camAnim.dur)); camara.position.lerpVectors(camAnim.p0, camAnim.p1, k); camMira.lerpVectors(camAnim.m0, camAnim.m1, k); if (k >= 1) camAnim = null; }
   camara.lookAt(camMira);
-  // animaciones del mundo
-  flecha.position.y = 4.2 + Math.sin(tiempo * 3) * 0.35; flecha.rotation.y += dt * 2;
-  excl.position.y = 3.5 + Math.abs(Math.sin(tiempo * 4)) * 0.25;
-  vecina.lookAt(jug.position.x, 0, jug.position.z);
+  sol.target.position.copy(camMira); sol.position.copy(camMira).addScaledVector(dirSol, 80);
+  // vida del mundo
+  flecha.position.y = 4.4 + Math.sin(tiempo * 3) * 0.35; flecha.rotation.y += dt * 2;
+  meta.scale.setScalar(1 + Math.sin(tiempo * 4) * 0.08);
+  destinoAro.material.opacity = Math.max(0, destinoAro.material.opacity - dt * 1.2);
+  excl.position.y = 3.9 + Math.abs(Math.sin(tiempo * 4)) * 0.22;
+  vecina.rotation.y = Math.atan2(jug.position.x - vecina.position.x, jug.position.z - vecina.position.z);
+  animarCaminar(vecina, 0.08, tiempo * 0.3);
+  if (aviso.visible) { const s = 1 + Math.sin(tiempo * 6) * 0.06; aviso.scale.set(3.6 * s, 3.6 * 150 / 768 * s, 1); anillo.material.emissiveIntensity = 1 + Math.sin(tiempo * 6) * 0.8; }
+  if (ptar.barredor1) ptar.barredor1.rotation.y += dt * 0.25; if (ptar.barredor2) ptar.barredor2.rotation.y += dt * 0.25;
   if (sopladores) {
     helice.rotation.z += dt * 18;
-    for (let i = 0; i < 3; i++) if (Math.random() < dt * 30) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4.4, 1.25, ZP + (Math.random() - 0.5) * 7.4, 0.18 + Math.random() * 0.22, new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.9 + Math.random() * 0.8, 0), 0.9 + Math.random() * 0.6);
-  } else if (Math.random() < dt * 1.5) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4, 1.24, ZP + (Math.random() - 0.5) * 7, 0.1, new THREE.Vector3(0, 0.2, 0), 1.2); // casi sin aire
-  rioMat.color.copy(new THREE.Color("#7a6a45")).lerp(COL.limpia, rioLimpio);
-  pecesMuertos.forEach((f, i) => { f.position.z += dt * 0.5; if (f.position.z > 50) f.position.z = -50; f.rotation.z = Math.sin(tiempo + i) * 0.1; });
-  pecesVivos.forEach(f => { if (!f.visible) return; const s = (tiempo * 1.3 + f.userData.fase) % 3; f.position.y = s < 1 ? Math.sin(s * Math.PI) * 1.4 : -0.3; f.rotation.z = s < 1 ? Math.cos(s * Math.PI) * 0.9 : 0; });
+    for (let i = 0; i < 3; i++) if (Math.random() < dt * 34) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4.4, 1.25, ZP + (Math.random() - 0.5) * 7.4, 0.16 + Math.random() * 0.24, new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.9 + Math.random() * 0.8, 0), 0.9 + Math.random() * 0.6);
+  } else if (Math.random() < dt * 1.2) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4, 1.24, ZP + (Math.random() - 0.5) * 7, 0.1, new THREE.Vector3(0, 0.2, 0), 1.2);
+  // agua que se mueve
+  if (cuadro % 2 === 0) { aguas.forEach(a => olas(a, a === ptar.reactor && sopladores ? 0.06 : 0.015, tiempo));
+    const p = rioGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = rioBase[i * 3], z = rioBase[i * 3 + 2]; p.array[i * 3 + 1] = Math.sin(z * 0.35 - tiempo * 2.2) * 0.07 + Math.sin(x * 1.3 + tiempo) * 0.03; } p.needsUpdate = true; rioGeo.computeVertexNormals(); }
+  rioMat.color.copy(COL.rioSucio).lerp(COL.limpia, rioLimpio);
+  pecesMuertos.forEach((f, i) => { f.position.z += dt * 0.6; if (f.position.z > 60) f.position.z = -60; f.rotation.z = Math.sin(tiempo + i) * 0.1; });
+  pecesVivos.forEach(f => { if (!f.visible) return; const s = (tiempo * 1.2 + f.userData.fase) % 3; f.position.y = s < 1 ? Math.sin(s * Math.PI) * 1.5 : -0.4; f.rotation.z = s < 1 ? Math.cos(s * Math.PI) * 0.9 : 0; });
   if (estado === "cine") actualizarCine(dt);
   actualizarParticulas(dt);
-  renderer.render(escena, camara);
+  composer.render();
   requestAnimationFrame(bucle);
 }
 $("cargando").remove();
