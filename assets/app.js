@@ -887,6 +887,6 @@ if(location.hash==="#aventura")abrirAv();
 
 document.querySelectorAll(".drop-btn").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const li=b.parentElement,o=!li.classList.contains("abierto");li.classList.toggle("abierto",o);b.setAttribute("aria-expanded",o);}));
 document.addEventListener("click",e=>{if(!e.target.closest(".drop")&&innerWidth>1140)document.querySelectorAll(".drop.abierto").forEach(x=>{x.classList.remove("abierto");x.querySelector(".drop-btn").setAttribute("aria-expanded","false");});});
-{const pg=location.pathname.split("/").pop()||"index.html";if(["oportunidades.html","becas.html","concursos.html"].includes(pg)){const d=document.querySelector(".menu .drop>a");if(d)d.setAttribute("aria-current","page");if(innerWidth<=1140){const li=document.querySelector(".menu .drop");if(li){li.classList.add("abierto");li.querySelector(".drop-btn").setAttribute("aria-expanded","true");}}}}
+{const pg=location.pathname.split("/").pop()||"index.html";document.querySelectorAll(".menu .drop").forEach(li=>{if([...li.querySelectorAll(".sub a")].some(a=>a.getAttribute("href")===pg)){li.querySelector(":scope>a").setAttribute("aria-current","page");if(innerWidth<=1140){li.classList.add("abierto");li.querySelector(".drop-btn").setAttribute("aria-expanded","true");}}});}
 
 }
