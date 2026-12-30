@@ -872,4 +872,11 @@ if(location.hash==="#aventura")abrirAv();
   if(a.extra==="sombrero"){g.fillStyle="#8a6a3e";g.fillRect(3,0,6,2);g.fillRect(0,2,12,1);}
   if(a.extra==="lentes"){g.fillStyle="#1b1b2f";g.fillRect(2,5,3,1);g.fillRect(7,5,3,1);g.fillRect(5,5,2,1);}});}
 
+
+/* ---------- filtro de becas ---------- */
+{const bc=document.getElementById("becaChips");if(bc){const cards=[...document.querySelectorAll(".beca")];
+ bc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.et;
+  bc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
+  cards.forEach(c=>c.hidden=!(k==="todas"||c.dataset.et===k));});}}
+
 }
