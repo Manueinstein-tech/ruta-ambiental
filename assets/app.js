@@ -896,7 +896,7 @@ document.addEventListener("click",e=>{if(!e.target.closest(".drop")&&innerWidth>
  if(nc&&lista){const vac=document.getElementById("nwVacio");
   nc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.dataset.cat;let tot=0;
    nc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-   lista.querySelectorAll(".nw-anio").forEach(g=>{let n=0;g.querySelectorAll(".nw-card").forEach(k=>{const s=!c||k.dataset.cat===c;k.hidden=!s;if(s)n++;});g.hidden=!n;tot+=n;});
+   lista.querySelectorAll(".nw-g").forEach(k=>{const s=!c||k.dataset.cat===c;k.hidden=!s;if(s)tot++;});
    if(vac)vac.hidden=tot>0;});}}
 
 }
