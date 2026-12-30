@@ -757,14 +757,14 @@ const SC=[
   {t:"💼 Tener mi propia empresa",p:{emprendimiento:2},m:"Cada gran empresa empezó con un sueño como el tuyo."},
   {t:"⚡ Llevar energía limpia a todos",p:{energia:2},m:"El futuro es renovable, y tú serás parte de él."}]}];
 const FIN={
- agua:{n:"Agua",ico:"💧",en:"en la planta de agua potable de tu ciudad",que:"Diseñas y cuidas la planta que da agua limpia a miles de familias."},
- residuos:{n:"Residuos",ico:"♻️",en:"en la municipalidad, a cargo del reciclaje de toda la ciudad",que:"Organizas el recojo de basura y conviertes los residuos en recursos."},
- fiscal:{n:"Minería y control",ico:"⛏️",en:"en una empresa minera, cuidando que no contamine ríos ni suelos",que:"Revisas el agua, el aire y el suelo para que la mina cumpla las reglas."},
- consultoria:{n:"Consultoría",ico:"📋",en:"en una consultora, haciendo estudios de impacto ambiental",que:"Estudias cada lugar antes de que se construya una carretera, una mina o una represa."},
- conservacion:{n:"Conservación",ico:"🦙",en:"en un área natural protegida, cuidando lagunas, bosques y animales",que:"Proteges la naturaleza y enseñas a los visitantes a cuidarla."},
- investigacion:{n:"Investigación",ico:"🔬",en:"en un laboratorio de investigación",que:"Descubres nuevas formas de limpiar el agua, el aire y el suelo."},
- emprendimiento:{n:"Emprendimiento",ico:"🚀",en:"en tu propia empresa ambiental",que:"Tu invento ayuda al planeta y da trabajo a otras personas."},
- energia:{n:"Energía limpia",ico:"☀️",en:"en una empresa de energía solar",que:"Llevas electricidad limpia a comunidades que antes no tenían luz."}};
+ agua:{n:"Agua",ico:"💧",en:"en la planta de agua potable de tu ciudad",que:"Diseñarás y cuidarás la planta que da agua limpia a miles de familias."},
+ residuos:{n:"Residuos",ico:"♻️",en:"en la municipalidad, a cargo del reciclaje de toda la ciudad",que:"Organizarás el recojo de basura y convertirás los residuos en recursos."},
+ fiscal:{n:"Minería y control",ico:"⛏️",en:"en una empresa minera, cuidando que no contamine ríos ni suelos",que:"Revisarás el agua, el aire y el suelo para que la mina cumpla las reglas."},
+ consultoria:{n:"Consultoría",ico:"📋",en:"en una consultora, haciendo estudios de impacto ambiental",que:"Estudiarás cada lugar antes de que se construya una carretera, una mina o una represa."},
+ conservacion:{n:"Conservación",ico:"🦙",en:"en un área natural protegida, cuidando lagunas, bosques y animales",que:"Protegerás la naturaleza y enseñarás a los visitantes a cuidarla."},
+ investigacion:{n:"Investigación",ico:"🔬",en:"en un laboratorio de investigación",que:"Descubrirás nuevas formas de limpiar el agua, el aire y el suelo."},
+ emprendimiento:{n:"Emprendimiento",ico:"🚀",en:"en tu propia empresa ambiental",que:"Tu invento ayudará al planeta y dará trabajo a otras personas."},
+ energia:{n:"Energía limpia",ico:"☀️",en:"en una empresa de energía solar",que:"Llevarás electricidad limpia a comunidades que antes no tenían luz."}};
 /* estado y dibujo */
 const cv=$("avCv"),cx=cv.getContext("2d");
 let NOM="",G="o",ava=0,px=12,target=12,walking=false,onArrive=null,frame=0,tick=0,npcIdx=0,hablando=false,looping=false,tok=0,pts={},elegidas=[];
@@ -803,6 +803,7 @@ async function jugar(){const t=++tok;pts={};elegidas=[];px=12;target=12;walking=
     let op;do{op=await elegir(s.q,s.ops,t);await decir(s.npc,op.m,t);}while(op.otra);
     Object.entries(op.p).forEach(([k,v])=>pts[k]=(pts[k]||0)+v);elegidas.push(op);pintarMed();}
   await decir("DIRECTORA DE CARRERA","Recibe tu diploma, ingenier{o} {N}. ¡Felicidades!",t);
+  await decir("✨ TU FUTURO","Ahora imagina cómo será tu vida dentro de cinco años…",t);
   if(t===tok)final();}
 /* final y diploma */
 function mejor(){const tarde={};elegidas.slice(6).forEach(o=>Object.entries(o.p).forEach(([k,v])=>tarde[k]=(tarde[k]||0)+v));
@@ -816,7 +817,7 @@ async function diploma(k){const d=$("avDip"),g=d.getContext("2d"),f=FIN[k];g.ima
   g.fillStyle="#1b1b2f";g.font='14px "Press Start 2P", monospace';g.fillText("¡FELICIDADES,",320,104);
   g.fillStyle="#6400c3";let tam=26;g.font=`${tam}px "Press Start 2P", monospace`;while(g.measureText(NOM.toUpperCase()+"!").width>560&&tam>12){tam-=2;g.font=`${tam}px "Press Start 2P", monospace`;}
   g.fillText(NOM.toUpperCase()+"!",320,146);
-  g.fillStyle="#1b1b2f";let fs=30,ls;do{g.font=`${fs}px VT323, monospace`;ls=partir(g,`Eres ingenier${G} ambiental trabajando ${f.en}.`,320);fs-=2;}while(ls.length>4&&fs>16);
+  g.fillStyle="#1b1b2f";let fs=30,ls;do{g.font=`${fs}px VT323, monospace`;ls=partir(g,`Serás ingenier${G} ambiental trabajando ${f.en}.`,320);fs-=2;}while(ls.length>4&&fs>16);
   ls.forEach((l,i)=>g.fillText(l,340,196+i*(fs+4)));
   sprite(g,60,214,AVAS[ava],0,8,true);
   g.font='64px serif';g.fillText(f.ico,560,300);
@@ -824,7 +825,7 @@ async function diploma(k){const d=$("avDip"),g=d.getContext("2d"),f=FIN[k];g.ima
   g.fillStyle="#555";g.font='20px VT323, monospace';g.fillText("Ingeniería Ambiental · Universidad Continental",320,398);}
 function final(){const k=mejor(),f=FIN[k];$("avJuego").hidden=true;$("avFin").hidden=false;AV.scrollTop=0;
   $("avFinTit").textContent=`¡FELICIDADES, ${NOM.toUpperCase()}!`;
-  $("avFinTxt").textContent=`Eres ingenier${G} ambiental trabajando ${f.en}.`;$("avFinQue").textContent=f.que;
+  $("avFinTxt").textContent=`En ${new Date().getFullYear()+5} serás ingenier${G} ambiental trabajando ${f.en}.`;$("avConecta").href="conecta.html?sector="+k;$("avFinQue").textContent=f.que;
   const top=Object.keys(FIN).filter(x=>pts[x]).sort((a,b)=>pts[b]-pts[a]).slice(0,3),max=pts[top[0]]||1;
   $("avBarras").innerHTML=top.map(x=>`<div><span>${FIN[x].ico} ${FIN[x].n}</span><i style="width:${Math.round(pts[x]/max*100)}%"></i></div>`).join("");
   $("avRecorrido").innerHTML=elegidas.map((o,i)=>`<li><b>${SC[i].ano}</b>${esc(fmt(o.t))}</li>`).join("");
@@ -851,5 +852,15 @@ $("avOtra").onclick=()=>{$("avFin").hidden=true;$("avInicio").hidden=false;inp.v
 if(new URLSearchParams(location.search).has("feria")){let o;const re=()=>{clearTimeout(o);o=setTimeout(()=>{if(AV.classList.contains("abierta"))cerrarAv();NOM="";},120000);};["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,re,{passive:true}));re();}
 if(location.hash==="#aventura")abrirAv();
 }}
+
+
+/* ---------- conecta con egresados ---------- */
+{const sc=document.getElementById("sectChips");if(sc){const ps=[...document.querySelectorAll(".sect")];
+ const ver=(k,mover)=>{if(!ps.some(p=>p.id==="s-"+k))k=ps[0].id.slice(2);ps.forEach(p=>p.hidden=p.id!=="s-"+k);
+  sc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.s===k)));
+  try{history.replaceState(null,"","?sector="+k);}catch(e){}
+  if(mover){const p=document.getElementById("s-"+k);if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView({behavior:"smooth",block:"start"});}};
+ sc.addEventListener("click",e=>{const b=e.target.closest("button");if(b)ver(b.dataset.s,true);});
+ ver(new URLSearchParams(location.search).get("sector")||"agua",false);}}
 
 }
