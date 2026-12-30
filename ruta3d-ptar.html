@@ -91,6 +91,16 @@ button{font:inherit;cursor:pointer}
  .guia li i{font-size:15px!important;word-break:normal;overflow-wrap:normal;hyphens:none;letter-spacing:-.02em}
 }
 @media(max-width:560px){.guia li,.guia li i{font-size:12px!important;letter-spacing:-.01em}}
+
+#plano{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:96px 14px 170px;background:#0b1a33cc;transition:opacity .6s}
+#plano.oculto{display:flex!important;opacity:0;pointer-events:none}
+#plano .hoja{position:relative;width:min(900px,100%,calc((100vh - 280px) * 1.6));aspect-ratio:16/10;background:#0f4c8a;border:6px solid #e8f1ff;border-radius:6px;box-shadow:0 14px 40px #0009;overflow:hidden}
+#plano svg{display:block;width:100%;height:100%}
+#plano .sello{position:absolute;left:5%;bottom:9%;transform:rotate(-14deg) scale(2.4);opacity:0;border:5px solid #22c55e;color:#22c55e;background:#06220fcc;font-family:"Fredoka","Nunito",system-ui,sans-serif;font-weight:700;font-size:clamp(16px,3.4vw,30px);letter-spacing:.06em;padding:4px 14px;border-radius:8px;text-align:center;line-height:1.05;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#plano .sello small{display:block;font-size:.42em;letter-spacing:.02em;font-weight:600}
+#plano.aprobado .sello{opacity:1;transform:rotate(-14deg) scale(1)}
+#plano .u{transition:stroke .3s,fill .3s}#plano .u.act{stroke:#ffd34d;fill:#ffd34d22}
+@media(max-width:640px){#plano{padding:84px 6px 200px}#plano .hoja{width:100%;border-width:4px}#plano .sello{font-size:18px}}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js","three/addons/":"./assets/vendor/addons/"}}</script>
 </head>
@@ -103,6 +113,7 @@ button{font:inherit;cursor:pointer}
   <a id="volver" href="juegos.html">✕ Salir</a>
 </div>
 
+<div id="plano" class="oculto" aria-hidden="true"><div class="hoja"><div id="planoSvg"></div><div class="sello">APROBADO<small>Expediente técnico y certificación ambiental</small></div></div></div>
 <div id="dialogo" class="oculto" role="dialog" aria-live="polite"><span class="quien" id="dlgQuien"></span><p id="dlgTxt"></p><span id="dlgSig">▼</span></div>
 <div id="opciones" class="oculto"></div>
 <button id="accion" class="oculto" type="button">🔧 REVISAR LA PTAR</button>
@@ -143,19 +154,16 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Sky } from "three/addons/objects/Sky.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const $ = id => document.getElementById(id);
 const lienzo = $("lienzo");
 const movil = Math.min(innerWidth, innerHeight) < 700;
 const renderer = new THREE.WebGLRenderer({canvas: lienzo, antialias: true, powerPreference: "high-performance"});
-const DPR = Math.min(Math.max(window.devicePixelRatio || 1, movil ? 1.5 : 1.5), 2);
-renderer.setPixelRatio(DPR);
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, movil ? 1.5 : 1.75);
+let DPR = DPR_MAX; renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.78;
@@ -175,18 +183,12 @@ su.sunPosition.value.copy(dirSol);
 escena.add(new THREE.HemisphereLight("#dff1ff", "#4f7a35", 0.55));
 const sol = new THREE.DirectionalLight("#fff1d6", 2.0);
 sol.position.copy(dirSol).multiplyScalar(80); sol.castShadow = true;
-sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048);
+sol.shadow.mapSize.set(movil ? 1024 : 1536, movil ? 1024 : 1536);
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.03; sol.shadow.radius = 4;
-Object.assign(sol.shadow.camera, {left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220});
+Object.assign(sol.shadow.camera, {left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 220});
 escena.add(sol); escena.add(sol.target);
 
-// postproceso: un poco de brillo en luces y agua
-const rtMSAA = new THREE.WebGLRenderTarget(innerWidth * DPR, innerHeight * DPR, {type: THREE.HalfFloatType, samples: 4});
-const composer = new EffectComposer(renderer, rtMSAA);
-composer.addPass(new RenderPass(escena, camara));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.45, 1.6);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
+// sin postproceso: el antialias nativo del lienzo es más rápido y nítido
 
 /* ---------- materiales ---------- */
 const std = (c, r = 0.75, m = 0, extra = {}) => new THREE.MeshStandardMaterial({color: c, roughness: r, metalness: m, envMapIntensity: 0.45, ...extra});
@@ -273,7 +275,7 @@ camino(4.2, 34, 0, 2); camino(9, 4.2, 0, -15);
 
 /* ---------- rio ---------- */
 const COL = {cruda: new THREE.Color("#7a5f33"), septica: new THREE.Color("#2e2616"), mezcla: new THREE.Color("#8d7d4e"), clara: new THREE.Color("#6fb6cf"), limpia: new THREE.Color("#2f97da"), rioSucio: new THREE.Color("#7c6a43")};
-const rioGeo = new THREE.PlaneGeometry(12, 320, 24, 200); rioGeo.rotateX(-Math.PI / 2);
+const rioGeo = new THREE.PlaneGeometry(12, 320, 12, 110); rioGeo.rotateX(-Math.PI / 2);
 const rioMat = aguaMat(COL.rioSucio.clone());
 const rio = new THREE.Mesh(rioGeo, rioMat); rio.position.set(RIO_X, 0.12, 0); rio.receiveShadow = true; escena.add(rio);
 const rioBase = rioGeo.attributes.position.array.slice();
@@ -490,10 +492,16 @@ const destinoAro = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), new THR
 const cargador = new THREE.TextureLoader(), T = {};
 ["burbuja", "floculo", "gota_sucia", "gota_limpia", "destello", "basura"].forEach(n => { T[n] = cargador.load(`img/p3d/${n}.png`); T[n].colorSpace = THREE.SRGBColorSpace; });
 const parts = [];
+const reserva = [], TOPE = movil ? 220 : 380;
 function particula(tex, x, y, z, s, v, vida, extra = {}) {
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false}));
-  sp.position.set(x, y, z); sp.scale.set(s, s, 1); sp.renderOrder = 5; escena.add(sp); parts.push({sp, v, vida, t: 0, s, ...extra}); return sp;
+  if (parts.length >= TOPE) return null;
+  let sp = reserva.pop();
+  if (!sp) { sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false})); sp.renderOrder = 5; escena.add(sp); }
+  if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
+  sp.material.opacity = 1; sp.material.rotation = 0; sp.visible = true;
+  sp.position.set(x, y, z); sp.scale.set(s, s, 1); parts.push({sp, v, vida, t: 0, s, ...extra}); return sp;
 }
+function soltar(i) { const sp = parts[i].sp; sp.visible = false; reserva.push(sp); parts.splice(i, 1); }
 const RUTA_PTS = [[-15.4, TY, ZP], [-13.3, TY, ZP]];
 [[-12, 1, 1.8], [-8.6, 0.9, 1.8], [-4, 2.75, 1.8], [2.6, 2.5, 3.2], [8.6, 2.75, 1.8], [12.8, 0.9, 1.8]].forEach(([x, a, l]) => {
   RUTA_PTS.push([x - a + 0.15, TY + 0.15, ZP], [x - a * 0.45, 1.3, ZP], [x, 1.32, ZP], [x + a * 0.45, 1.3, ZP], [x + a - 0.15, TY + 0.15, ZP], [x + a + 0.25, TY, ZP]); });
@@ -504,11 +512,11 @@ function actualizarParticulas(dt) {
     const p = parts[i]; p.t += dt;
     if (p.ruta) { p.u += dt * p.vel; const q = RUTA.getPointAt(Math.min(1, p.u)); const enTubo = q.y < 1.05; p.sp.position.set(q.x, q.y + (enTubo ? 0 : Math.sin(p.t * 6) * 0.04), q.z + p.dz * (enTubo ? 0.25 : 1)); const sc = enTubo ? 0.38 : 0.44; p.sp.scale.set(sc, sc, 1);
       if (q.x > 11.6 && !p.cambio) { p.sp.material.map = T.gota_limpia; p.sp.material.needsUpdate = true; p.cambio = true; }
-      if (p.u >= 1) { escena.remove(p.sp); p.sp.material.dispose(); parts.splice(i, 1); } continue; }
+      if (p.u >= 1) soltar(i); continue; }
     p.sp.position.addScaledVector(p.v, dt); if (p.gira) p.sp.material.rotation += dt * p.gira;
     const k = p.t / p.vida; p.sp.material.opacity = k < 0.15 ? k / 0.15 : Math.max(0, 1 - (k - 0.6) / 0.4);
     if (p.crece) { const s = p.s * (0.6 + k * 0.8); p.sp.scale.set(s, s, 1); }
-    if (p.t >= p.vida) { escena.remove(p.sp); p.sp.material.dispose(); parts.splice(i, 1); }
+    if (p.t >= p.vida) soltar(i);
   }
 }
 
@@ -645,8 +653,8 @@ function actualizarGuia(dt) {
   const activo = estado === "caminar" && mision;
   if (!activo) { guia.count = 0; guiaLinea.visible = false; camGuia = null; return; }
   const p = POI[mision]; guiaRecalc -= dt;
-  if (guiaRecalc <= 0 || jug.position.distanceTo(guiaDesde) > 1.2 || camGuia !== mision) {
-    guiaRecalc = 0.6; camGuia = mision; guiaDesde.copy(jug.position);
+  if (guiaRecalc <= 0 || jug.position.distanceTo(guiaDesde) > 2 || camGuia !== mision) {
+    guiaRecalc = 1.5; camGuia = mision; guiaDesde.copy(jug.position);
     const pts = buscarCamino(jug.position.x, jug.position.z, p.x, p.z);
     guiaCurva = pts && pts.length > 1 ? new THREE.CurvePath() : null;
     if (guiaCurva) { for (let i = 0; i < pts.length - 1; i++) guiaCurva.add(new THREE.LineCurve3(pts[i].clone().setY(0.16), pts[i + 1].clone().setY(0.16)));
@@ -674,15 +682,79 @@ const sonda = new THREE.Group(); { const c = new THREE.Mesh(new RoundedBoxGeomet
 sonda.position.set(0, -0.85, 0.14); jug.userData.partes["b1"].add(sonda); sonda.visible = false;
 function sacar(o) { frasco.visible = o === frasco; sonda.visible = o === sonda; }
 
+
+/* ---------- prólogo: el plano que diseñaste ---------- */
+function dibujarPlano(autor) {
+  const W = "#e8f1ff", Y = 182;
+  const u = (id, d) => `<g class="u" id="u-${id}" stroke="${W}" fill="none" stroke-width="2.4">${d}</g>`;
+  const K = innerWidth < 640 ? 1.45 : 1;
+  const t = (x, y, s, sz = 13, a = "middle", w = 600) => `<text x="${x}" y="${y}" fill="${W}" font-size="${sz * K}" font-weight="${w}" text-anchor="${a}">${s}</text>`;
+  return `<svg viewBox="0 0 800 500" font-family="Nunito, system-ui, sans-serif" role="img" aria-label="Plano de la PTAR">
+  <defs><pattern id="cu" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#5f9be0" stroke-opacity=".35" stroke-width="1"/></pattern>
+  <marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fd3ff"/></marker></defs>
+  <rect width="800" height="500" fill="url(#cu)"/>
+  <rect x="14" y="14" width="772" height="472" fill="none" stroke="${W}" stroke-width="2"/>
+  ${t(30, 44, "PLANTA GENERAL · PTAR MUNICIPAL", 17, "start", 800)}
+  ${K > 1 ? "" : t(30, 64, "Tratamiento de aguas residuales domésticas · lodos activados", 12, "start", 600)}
+  <path d="M30 ${Y} H64" stroke="#9fd3ff" stroke-width="3" marker-end="url(#fl)"/>${t(40, Y - 12, "Desagüe", 11)}
+  ${u("rejas", `<rect x="70" y="${Y - 34}" width="44" height="68" rx="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${78 + i * 6}" y1="${Y - 24}" x2="${78 + i * 6}" y2="${Y + 24}" stroke-width="1.2"/>`).join("")}`)}
+  ${u("desa", `<rect x="134" y="${Y - 58}" width="40" height="116" rx="3"/><line x1="140" y1="${Y + 40}" x2="168" y2="${Y + 40}" stroke-dasharray="4 3" stroke-width="1.3"/>`)}
+  ${u("prim", `<circle cx="252" cy="${Y}" r="56"/><circle cx="252" cy="${Y}" r="44" stroke-dasharray="5 4" stroke-width="1.3"/><line x1="200" y1="${Y}" x2="304" y2="${Y}" stroke-width="3"/><circle cx="252" cy="${Y}" r="6" fill="${W}"/>`)}
+  ${u("reac", `<rect x="330" y="${Y - 84}" width="104" height="168" rx="4"/>${[-1, 0, 1].map(i => `<line x1="${382 + i * 30}" y1="${Y - 74}" x2="${382 + i * 30}" y2="${Y + 74}" stroke-dasharray="2 5" stroke-width="2"/>`).join("")}`)}
+  ${u("secu", `<circle cx="512" cy="${Y}" r="56"/><circle cx="512" cy="${Y}" r="44" stroke-dasharray="5 4" stroke-width="1.3"/><line x1="460" y1="${Y}" x2="564" y2="${Y}" stroke-width="3"/><circle cx="512" cy="${Y}" r="6" fill="${W}"/>`)}
+  ${u("uv", `<rect x="590" y="${Y - 50}" width="40" height="100" rx="3"/>${[0, 1, 2, 3, 4].map(i => `<line x1="596" y1="${Y - 36 + i * 18}" x2="624" y2="${Y - 36 + i * 18}" stroke-width="1.4"/>`).join("")}`)}
+  ${[[114, 134], [174, 196], [308, 330], [434, 456], [568, 590]].map(([a, b]) => `<line x1="${a}" y1="${Y}" x2="${b}" y2="${Y}" stroke="#9fd3ff" stroke-width="3" marker-end="url(#fl)"/>`).join("")}
+  <path d="M630 ${Y} C 660 ${Y} 668 ${Y + 30} 700 ${Y + 34}" fill="none" stroke="#9fd3ff" stroke-width="3" marker-end="url(#fl)"/>
+  <path d="M712 30 C 700 120 730 220 712 300 S 722 420 712 470" fill="none" stroke="#9fd3ff" stroke-width="16" stroke-opacity=".45"/>${t(744, 120, "RÍO", 14, "middle", 800)}
+  ${[["1 Rejas", 92], ["2 Desarenador", 154], ["3 Sedimentador", 252], ["4 Reactor", 382], ["5 Clarificador", 512], ["6 UV", 610]].map(([n, x], i) => t(x, i % 2 ? Y + 104 : Y - 98, n, 12, "middle", 800)).join("")}
+  ${u("sopl", `<rect x="462" y="318" width="76" height="44" rx="4"/><circle cx="484" cy="340" r="12" stroke-width="1.6"/>`)}${t(500, 380, "Sopladores", 12, "middle", 800)}
+  <path d="M462 328 H404 V${Y + 84}" fill="none" stroke="#ffd34d" stroke-width="2.4" stroke-dasharray="8 5"/>${t(410, 318, "Aire al reactor", 11, "start", 700)}
+  <rect x="120" y="318" width="96" height="46" rx="4" fill="none" stroke="${W}" stroke-width="2.4"/>${t(168, 346, "Laboratorio", 12, "middle", 800)}
+  <path d="M70 404 H630" stroke="${W}" stroke-width="1.2"/><path d="M70 398 V410 M630 398 V410" stroke="${W}" stroke-width="1.2"/>${t(350, 398, "L = 30 m", 12)}
+  <g transform="translate(60 455)"><path d="M0 12 L8 -12 L16 12 L8 6Z" fill="${W}"/>${t(8, 30, "N", 11, "middle", 800)}</g>
+  <g transform="translate(470 422)"><rect width="300" height="54" fill="#0b3a6e" stroke="${W}" stroke-width="2"/><line x1="0" y1="27" x2="300" y2="27" stroke="${W}"/><line x1="200" y1="0" x2="200" y2="54" stroke="${W}"/>
+  ${t(10, 19, `Diseño: ${autor === "Ingeniero" ? "tú" : "Ing. " + autor.replace(/[<>&"]/g, "")} y equipo`, 12 / K, "start", 800)}${t(10, 46, "Proyecto: PTAR Huancayo", 11 / K, "start", 600)}${t(250, 19, "Lámina P-01", 11 / K)}${t(250, 46, "Esc. 1:250", 11 / K)}</g>
+  </svg>`;
+}
+function resaltarPlano(ids) { document.querySelectorAll("#plano .u").forEach(g => g.classList.toggle("act", ids.includes(g.id.slice(2)))); }
+function prologo(listo) {
+  estado = "prologo"; $("planoSvg").innerHTML = dibujarPlano(nombre); const pl = $("plano"); pl.classList.remove("oculto", "aprobado");
+  objetivo("Revisa el plano que diseñaste."); $("objPaso").textContent = "HACE DOS AÑOS";
+  const etapa = (ids, linea) => ({ids, linea});
+  const lineas = [
+    etapa([], ["TÚ", `Hace dos años, mi equipo y yo diseñamos la PTAR de la ciudad. Este es nuestro plano.`]),
+    etapa([], ["TÚ", "Primero calculamos cuánta agua del desagüe llega cada día y qué tan sucia viene. Con eso dimensionamos cada tanque."]),
+    etapa(["rejas", "desa", "prim"], ["TÚ", "Las rejas, el desarenador y el sedimentador sacan la basura, la arena y la suciedad que pesa."]),
+    etapa(["reac", "sopl"], ["TÚ", "El corazón es el reactor: ahí las bacterias se comen la suciedad. Pero necesitan aire, y ese aire lo dan los sopladores."]),
+    etapa(["secu", "uv"], ["TÚ", "Al final, el clarificador separa las bacterias y la luz UV elimina los microbios antes de volver al río."]),
+    etapa([], ["REVISORES", "La municipalidad, el Ministerio de Vivienda (certificación ambiental) y la ANA (autorización de vertimiento) revisaron el expediente técnico..."]),
+    etapa([], ["REVISORES", "¡Diseño APROBADO! Ya se puede construir."])
+  ];
+  let i = 0;
+  const sig = () => {
+    if (i >= lineas.length) { pl.classList.add("oculto"); return vuelo(); }
+    const l = lineas[i++]; resaltarPlano(l.ids); if (l.linea[1].startsWith("¡Diseño APROBADO")) pl.classList.add("aprobado");
+    decir([l.linea], sig);
+  };
+  const vuelo = () => {
+    camaraA(new THREE.Vector3(-14, 22, -6), new THREE.Vector3(2, 0.8, ZP), 3.2);
+    decir([["NARRADOR", "La PTAR se construyó tal como la diseñaste. Durante dos años devolvió agua limpia al río."],
+           ["NARRADOR", "Pero esta mañana algo cambió..."]], () => { estado = "dialogo"; listo(); });
+  };
+  sig();
+}
+
 function empezar() {
   nombre = ($("nombre").value || "").trim().slice(0, 16) || "Ingeniero";
   try { localStorage.setItem("ra-nombre", nombre); } catch (e) {}
   $("inicio").classList.add("oculto"); $("hud").classList.remove("oculto");
-  estado = "dialogo"; paso = 0; objetivo("Habla con la vecina Rosa.");
+  paso = 0; prologo(() => { objetivo("Habla con la vecina Rosa."); hablarRosa(); });
+}
+function hablarRosa() {
   decir([
     ["VECINA ROSA", `¡${nombre}! Qué bueno que llegaste.`],
     ["VECINA ROSA", "Desde ayer el río huele horrible y hay peces muertos en la orilla."],
-    ["VECINA ROSA", "Toda el agua del desagüe de la ciudad pasa por la PTAR, la planta que la limpia antes de devolverla al río."],
+    ["VECINA ROSA", "Tú diseñaste la PTAR que limpia el desagüe de la ciudad. ¿Qué le pasa?"],
     ["TÚ", "Un ingeniero ambiental no adivina: primero observa y mide. Voy a tomar una muestra del río, junto a la tubería que sale de la PTAR."]
   ], () => { excl.visible = false; irA("rio", "Ve al río y toma una muestra junto a la tubería de descarga (sigue las flechas celestes)."); });
 }
@@ -806,8 +878,7 @@ $("otraVez").addEventListener("click", () => location.reload());
 
 /* ---------- bucle ---------- */
 function tam() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
-  bloom.resolution.set(w / 2, h / 2); camara.aspect = w / h; camara.fov = w < h ? 58 : 42; camara.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = w < h ? 58 : 42; camara.updateProjectionMatrix();
 }
 addEventListener("resize", tam); tam();
 const reloj = new THREE.Clock();
@@ -846,7 +917,7 @@ function bucle() {
     for (let i = 0; i < 3; i++) if (Math.random() < dt * 34) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4.4, 1.25, ZP + (Math.random() - 0.5) * 7.4, 0.16 + Math.random() * 0.24, new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.9 + Math.random() * 0.8, 0), 0.9 + Math.random() * 0.6);
   } else if (Math.random() < dt * 1.2) particula(T.burbuja, 2.6 + (Math.random() - 0.5) * 4, 1.24, ZP + (Math.random() - 0.5) * 7, 0.1, new THREE.Vector3(0, 0.2, 0), 1.2);
   // agua que se mueve
-  if (cuadro % 2 === 0) { aguas.forEach(a => olas(a, a === ptar.reactor && sopladores ? 0.06 : 0.015, tiempo));
+  if (cuadro % 3 === 0) { aguas.forEach(a => olas(a, a === ptar.reactor && sopladores ? 0.06 : 0.015, tiempo));
     const p = rioGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = rioBase[i * 3], z = rioBase[i * 3 + 2]; p.array[i * 3 + 1] = Math.sin(z * 0.35 - tiempo * 2.2) * 0.07 + Math.sin(x * 1.3 + tiempo) * 0.03; } p.needsUpdate = true; rioGeo.computeVertexNormals(); }
   rioMat.color.copy(COL.rioSucio).lerp(COL.limpia, rioLimpio);
   pecesMuertos.forEach((f, i) => { f.position.z += dt * 0.6; if (f.position.z > 60) f.position.z = -60; f.rotation.z = Math.sin(tiempo + i) * 0.1; });
@@ -854,12 +925,50 @@ function bucle() {
   if (estado === "cine") actualizarCine(dt);
   actualizarParticulas(dt);
   actualizarGuia(dt);
-  composer.render();
+  if (cuadro % 2 === 0) renderer.shadowMap.needsUpdate = true;
+  renderer.render(escena, camara);
+  ajustarCalidad();
   requestAnimationFrame(bucle);
+}
+/* ---------- optimización: unir piezas fijas en pocas mallas ---------- */
+function unirEstaticos() {
+  const fijos = new Set([M.camino, M.conc, M.conc2, M.borde, M.tronco, M.hoja, M.hoja2, M.hoja3, M.amarillo, M.metal, M.tubo, M.rojoTecho, M.ventana, M.madera, bridaMat]);
+  const moviles = new Set([ptar.barredor1, ptar.barredor2, helice, jug, vecina, operador, flecha, ...pecesMuertos, ...pecesVivos].filter(Boolean));
+  const grupos = new Map(), quitar = [];
+  escena.updateMatrixWorld(true);
+  escena.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !fijos.has(o.material) || !o.visible) return;
+    for (let a = o.parent; a && a !== escena; a = a.parent) if (moviles.has(a) || !a.visible) return;
+    if (moviles.has(o)) return;
+    const k = o.material.uuid + (o.castShadow ? "c" : "") + (o.receiveShadow ? "r" : "");
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const n of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(n)) g.deleteAttribute(n);
+    if (!g.attributes.uv || !g.attributes.normal) return;
+    g.applyMatrix4(o.matrixWorld);
+    if (!grupos.has(k)) grupos.set(k, {mat: o.material, cs: o.castShadow, rs: o.receiveShadow, geos: []});
+    grupos.get(k).geos.push(g); quitar.push(o);
+  });
+  let n = 0;
+  for (const {mat, cs, rs, geos} of grupos.values()) { if (geos.length < 2) continue;
+    const m = new THREE.Mesh(mergeGeometries(geos, false), mat); m.castShadow = cs; m.receiveShadow = rs; m.matrixAutoUpdate = false; escena.add(m); n += geos.length; }
+  for (const o of quitar) { const k = o.material.uuid + (o.castShadow ? "c" : "") + (o.receiveShadow ? "r" : ""); if (grupos.get(k).geos.length >= 2) o.parent.remove(o); }
+  return n;
+}
+try { const n = unirEstaticos(); console.log("piezas unidas:", n); } catch (e) { console.warn("no se unieron piezas", e); }
+/* calidad adaptable: si el equipo va lento, bajamos la resolución */
+const medida = {t: 0, n: 0, espera: 3};
+function ajustarCalidad() {
+  const ahora = performance.now() / 1000; if (!medida.t) { medida.t = ahora; return; }
+  medida.n++; const lapso = ahora - medida.t; if (lapso < 2) return;
+  const fps = medida.n / lapso; medida.t = ahora; medida.n = 0;
+  if (medida.espera-- > 0) return;
+  const piso = movil ? 0.75 : 0.9;
+  if (fps < 40 && DPR > piso) { DPR = Math.max(piso, DPR - 0.25); renderer.setPixelRatio(DPR); tam(); medida.espera = 1; }
+  else if (fps > 57 && DPR < DPR_MAX) { DPR = Math.min(DPR_MAX, DPR + 0.25); renderer.setPixelRatio(DPR); tam(); medida.espera = 4; }
 }
 $("cargando").remove();
 bucle();
-window.__ptar = {get estado() { return estado; }, get mision() { return mision; }, accion, val, jug, ir: (x, z) => { destino = new THREE.Vector3(x, 0, z); }, get guia() { return {n: guia.count, lin: guiaLinea.visible}; }};
+window.__ptar = {get estado() { return estado; }, get mision() { return mision; }, accion, val, jug, ir: (x, z) => { destino = new THREE.Vector3(x, 0, z); }, get guia() { return {n: guia.count, lin: guiaLinea.visible}; }, get info() { return {llamadas: renderer.info.render.calls, tri: renderer.info.render.triangles, dpr: DPR, parts: parts.length}; }};
 </script>
 </body>
 </html>
