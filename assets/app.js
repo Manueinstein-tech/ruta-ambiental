@@ -510,7 +510,7 @@ function invJugar(){
    <p class="pide">1. Elige una herramienta</p>
    <div class="herrs">${HERR.map(h=>`<button type="button" class="herr" data-h="${h[0]}"><span class="ico">${h[1]}</span><b>${h[2]}</b><small>${h[3]}</small></button>`).join("")}</div>
    <p class="pide">2. Tócala sobre cada muestra</p>
-   <div class="mues">${MUES.map((m,k)=>`<button type="button" class="mu" data-k="${k}"><span class="mu-l">${m.id}</span><span class="vaso"><span class="liq"></span><span class="tira"></span><span class="haz"></span></span><b>${m.ico} ${m.t}</b><span class="res">${HERR.map(h=>`<span data-r="${h[0]}"><em>${h[1]}</em><span>?</span></span>`).join("")}</span><span class="lente"></span></button>`).join("")}</div>
+   <div class="mues">${MUES.map((m,k)=>`<button type="button" class="mu" data-k="${k}"><span class="mu-l">${m.id}</span><span class="vaso"><span class="liq"></span><span class="tira"></span><span class="haz"></span></span><b>${m.ico} ${m.t}</b><span class="jres">${HERR.map(h=>`<span data-r="${h[0]}"><em>${h[1]}</em><span>?</span></span>`).join("")}</span><span class="lente"></span></button>`).join("")}</div>
    <div id="invFin"><button type="button" class="btn grande" id="invConc" disabled>Haz al menos ${NEC} mediciones</button></div></div>`);
   let herr=null,hechas={},n=0,seg=0;const id=setInterval(()=>{seg++;const e=$("hT");if(e)e.textContent=seg+" s";},1000);parar=()=>clearInterval(id);
   CAJA.querySelector(".herrs").onclick=e=>{const b=e.target.closest(".herr");if(!b)return;herr=b.dataset.h;CAJA.querySelectorAll(".herr").forEach(x=>x.classList.toggle("sel",x===b));CAJA.querySelector(".mues").classList.add("listo");};
@@ -561,7 +561,7 @@ function aguaJugar(){
   const color=c=>A.style.backgroundColor=c;
   const gota=(emo)=>{const g=document.createElement("span");g.className="gota";g.textContent=emo;g.style.left=(30+Math.random()*40)+"%";$("tq").appendChild(g);setTimeout(()=>g.remove(),900);};
   const elegir=()=>{$("hN").textContent=`Paso ${sig+1} de 6`;
-    $("tqZ").innerHTML=`<p class="pide">¿Qué sigue?</p><div class="etapas">${orden.filter(k=>k>=sig).map(k=>`<button type="button" class="etapa" data-k="${k}"><span class="ico">${ETAPAS[k].ico}</span><span><b>${ETAPAS[k].t}</b><small>${ETAPAS[k].d}</small></span></button>`).join("")}</div>`;};
+    $("tqZ").innerHTML=`<p class="pide">¿Qué sigue?</p><div class="jetapas">${orden.filter(k=>k>=sig).map(k=>`<button type="button" class="jetapa" data-k="${k}"><span class="ico">${ETAPAS[k].ico}</span><span><b>${ETAPAS[k].t}</b><small>${ETAPAS[k].d}</small></span></button>`).join("")}</div>`;};
   const accion=()=>{const e=ETAPAS[sig];cnt=0;
     $("tqZ").innerHTML=`<p class="pide">¡Correcto! Ahora hazlo tú:</p><button type="button" class="accion" id="tqB">${e.ico} ${e.acc}<small id="tqBn">${e.n>1?`Toca ${e.n} veces`:"Toca una vez"}</small></button>`;
     $("tqB").onclick=hacer;};
@@ -587,7 +587,7 @@ function aguaJugar(){
           setTimeout(()=>terminar("agua",100-err*10-Math.max(0,Math.floor((seg-50)/3)),err===0?"¡Planta perfecta, ingeniero!":"¡Lo lograste: agua limpia para la ciudad!",`Lo hiciste en ${plural(seg,"segundo","segundos")} con ${plural(err,"error","errores")}. Diseñar y cuidar plantas de agua como esta es uno de los trabajos de un ingeniero ambiental.`),2600);}
       },k>=3?1700:500);}
   };
-  $("tqZ").addEventListener("click",ev=>{const b=ev.target.closest(".etapa");if(!b)return;const k=+b.dataset.k;
+  $("tqZ").addEventListener("click",ev=>{const b=ev.target.closest(".jetapa");if(!b)return;const k=+b.dataset.k;
     if(k===sig){accion();}else{err++;$("hE").textContent="Errores: "+err;b.classList.remove("mal");void b.offsetWidth;b.classList.add("mal");E.textContent="Todavía no. Pista: "+ETAPAS[sig].pista;}});
   elegir();
 }
