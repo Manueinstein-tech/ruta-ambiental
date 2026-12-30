@@ -912,4 +912,6 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
  .menu .sub{width:100%;padding:0 0 6px 10px;border-left:3px solid var(--uc-claro);margin-left:12px}
 }
 
+.ops6{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.ops6{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.ops6{grid-template-columns:1fr}}
+
 .pie-sub{list-style:none;margin:4px 0 8px 10px;padding:0;opacity:.8;font-size:.92em}
