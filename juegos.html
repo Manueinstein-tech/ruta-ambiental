@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/estilo.css?v=202612300008">
+<link rel="stylesheet" href="assets/estilo.css?v=202612300012">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -20,11 +20,23 @@
   <a class="btn cta-nav" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a>
 </div></header>
 <main id="inicio">
-<section class="cabpag foto-voluntariado" style="background-image:linear-gradient(90deg,#6400c3f2 0%,#6400c3d9 55%,#6400c366 100%),url(img/voluntariado.jpg)"><div class="wrap"><p class="migas"><a href="index.html">Inicio</a> / Juegos</p><h1>Juega y descubre la carrera</h1><p>Cuatro juegos de un minuto para descubrir qué hace un ingeniero ambiental. Suma hasta 400 puntos y entra al ranking de la feria.</p></div></section>
-<section class="bloque"><div class="wrap">
+<section class="cabpag foto-voluntariado" style="background-image:linear-gradient(90deg,#6400c3f2 0%,#6400c3d9 55%,#6400c366 100%),url(img/voluntariado.jpg)"><div class="wrap"><p class="migas"><a href="index.html">Inicio</a> / Juegos</p><h1>Juega y descubre la carrera</h1><p>Una aventura para imaginar tu futuro y cuatro minijuegos de un minuto para descubrir qué hace un ingeniero ambiental.</p></div></section>
+<section class="bloque jsec"><div class="wrap">
+  <div class="jsec-cab"><span class="jsec-ico" aria-hidden="true">🕹️</span><div><h2>La aventura: tu ruta en la carrera</h2><p>Escribe tu nombre, recorre los 5 años de la carrera y descubre dónde podrías trabajar en el futuro. Dura unos 5 minutos.</p></div></div>
+  <div class="av-promo"><canvas id="avPromo" width="320" height="180" aria-hidden="true"></canvas><div><span class="av-nuevo">NUEVO</span><h2>Tu ruta en la carrera</h2><p>Un juego de aventura pixelado. Escribe tu nombre, recorre los 5 años de la carrera tomando decisiones y descubre dónde terminarás trabajando.</p><button class="btn grande" type="button" data-aventura>Jugar la aventura</button></div></div>
+  
+</div></section>
+<section class="bloque jsec jsec-alt"><div class="wrap">
+  <div class="jsec-cab"><span class="jsec-ico" aria-hidden="true">🎯</span><div><h2>Minijuegos de un minuto</h2><p>Juega los cuatro, suma hasta 400 puntos y entra al ranking de la feria.</p></div></div>
+  <div class="juegos" id="juegos">
+    <button type="button" class="juego" data-j="inv"><img src="img/inv.jpg" alt="" loading="lazy"><span class="jin"><h3>Investiga el río</h3><p>Los peces se están muriendo. Usa las herramientas del laboratorio y descubre por qué.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="agua"><img src="img/agua.jpg" alt="" loading="lazy"><span class="jin"><h3>Limpia el agua del río</h3><p>Maneja una planta de agua: bombea, mezcla y cuela hasta que el agua quede lista para tomar.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="memo"><img src="img/compost.jpg" alt="" loading="lazy"><span class="jin"><h3>Une el problema con su solución</h3><p>Juego de memoria con fotos: encuentra qué solución va con cada problema.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+    <button type="button" class="juego" data-j="tri"><img src="img/obra.jpg" alt="" loading="lazy"><span class="jin"><h3>Adivina el trabajo</h3><p>Mira la foto y adivina qué está haciendo el ingeniero ambiental.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
+  </div>
   <div class="jg-top">
     <div class="marcador">
-      <span>Tu puntaje</span>
+      <span>Tu puntaje en los minijuegos</span>
       <div class="tot"><span id="totPts">0</span> <small>de 400</small></div>
       <div class="jbarra"><i id="totBar"></i></div>
       <div class="insig" id="insig"></div>
@@ -33,13 +45,8 @@
     </div>
     <div class="ranking"><h3>Ranking de la feria</h3><p>Los mejores puntajes en este dispositivo. Usa un apodo, no tu nombre completo.</p><ol id="rankLista"></ol></div>
   </div>
-  <div class="av-promo"><canvas id="avPromo" width="320" height="180" aria-hidden="true"></canvas><div><span class="av-nuevo">NUEVO</span><h2>Tu ruta en la carrera</h2><p>Un juego de aventura pixelado. Escribe tu nombre, recorre los 5 años de la carrera tomando decisiones y descubre dónde terminarás trabajando.</p><button class="btn grande" type="button" data-aventura>Jugar la aventura</button></div></div>
-  <div class="juegos" id="juegos">
-    <button type="button" class="juego" data-j="inv"><img src="img/inv.jpg" alt="" loading="lazy"><span class="jin"><h3>Investiga el río</h3><p>Los peces se están muriendo. Usa las herramientas del laboratorio y descubre por qué.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
-    <button type="button" class="juego" data-j="agua"><img src="img/agua.jpg" alt="" loading="lazy"><span class="jin"><h3>Limpia el agua del río</h3><p>Maneja una planta de agua: bombea, mezcla y cuela hasta que el agua quede lista para tomar.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
-    <button type="button" class="juego" data-j="memo"><img src="img/compost.jpg" alt="" loading="lazy"><span class="jin"><h3>Une el problema con su solución</h3><p>Juego de memoria con fotos: encuentra qué solución va con cada problema.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
-    <button type="button" class="juego" data-j="tri"><img src="img/obra.jpg" alt="" loading="lazy"><span class="jin"><h3>Adivina el trabajo</h3><p>Mira la foto y adivina qué está haciendo el ingeniero ambiental.</p><span class="jpie"><span class="dur">1 minuto</span><span class="jugar">Jugar</span></span></span></button>
-  </div>
+</div></section>
+<section class="bloque jsec"><div class="wrap">
   <div class="qrbox"><img src="img/qr-juegos.png" alt="Código QR de esta página"><div><b>Juega en tu celular</b><p>Escanea el código para abrir los juegos en tu teléfono y compartirlos con tus amigos.</p></div></div>
 </div></section>
 <div class="aventura" id="aventura" role="dialog" aria-modal="true" aria-label="Tu ruta en la carrera"><button class="av-x" type="button" aria-label="Cerrar">×</button><div class="av-in">
@@ -53,7 +60,8 @@
   <div class="av-dlg" id="avDlg" aria-live="polite"><b id="avQuien"></b><p id="avTxt"></p><div id="avOps"></div><span class="av-sig">▼</span></div></div>
  <div id="avFin" class="av-fin" hidden><canvas id="avDip" width="640" height="440" aria-label="Tu diploma"></canvas><h2 id="avFinTit"></h2><p id="avFinTxt"></p><p id="avFinQue"></p>
   <div class="av-res"><div><h3>TUS FORTALEZAS</h3><div id="avBarras"></div></div><div><h3>TU RECORRIDO</h3><ol id="avRecorrido"></ol></div></div>
-  <div class="av-acc"><a class="av-btn pri" id="avConecta" href="conecta.html">CONSEJOS DE EGRESADOS DE TU SECTOR</a><button class="av-btn" type="button" id="avDesc">DESCARGAR DIPLOMA</button><button class="av-btn" type="button" id="avOtra">JUGAR OTRA VEZ</button><a class="av-btn" href="campos.html">CAMPOS LABORALES</a><a class="av-btn" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">QUIERO POSTULAR</a></div></div>
+  <div class="av-cta"><h3>¿Te imaginas este futuro?</h3><p>En la Continental tendrías laboratorios para tus proyectos, docentes que te acompañan en cada paso y una Feria de Proyectos para mostrar tus inventos. Tu ruta puede empezar hoy.</p><a class="av-btn pri av-si" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">¡SÍ, QUIERO ESTUDIAR INGENIERÍA AMBIENTAL!</a></div>
+  <div class="av-acc"><a class="av-btn" id="avConecta" href="conecta.html">CONSEJOS DE EGRESADOS</a><button class="av-btn" type="button" id="avDesc">DESCARGAR DIPLOMA</button><button class="av-btn" type="button" id="avOtra">JUGAR OTRA VEZ</button></div></div>
 </div></div>
 <div class="escena" id="escena" role="dialog" aria-modal="true" aria-label="Juego"><div class="jcaja" id="escenaCaja"></div></div><section class="cta-final"><div class="wrap"><div><h2>Tu futuro empieza aquí</h2><p>Conoce las modalidades de admisión, los campus y las fechas en la web oficial de la universidad.</p></div><a class="btn claro" href="https://ucontinental.edu.pe/admision/" target="_blank" rel="noopener">Quiero postular</a></div></section>
 </main>
@@ -73,6 +81,6 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="confeti" aria-hidden="true"></canvas>
-<script src="assets/app.js?v=202612300008"></script>
+<script src="assets/app.js?v=202612300012"></script>
 </body>
 </html>
