@@ -989,3 +989,13 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 @media print{.soc-flot{display:none}}
 
 .pie-sub{list-style:none;margin:4px 0 8px 10px;padding:0;opacity:.8;font-size:.92em}
+
+.r3d-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.r3d{display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:5px 5px 0 #1d153033}
+a.r3d:hover{transform:translateY(-3px);box-shadow:7px 9px 0 #6400c355}
+.r3d-img{position:relative;display:block}.r3d-img img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.r3d-img em{position:absolute;top:10px;left:10px;font:normal 11px "Press Start 2P",monospace;background:#ffcc33;border:3px solid var(--ink);padding:5px 7px}
+.r3d-txt{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}.r3d-txt b{font:800 19px Archivo,sans-serif}.r3d-txt>span{font-size:14.5px;color:var(--soft)}
+.r3d-cta{margin-top:auto;font:normal 11px "Press Start 2P",monospace!important;color:#fff!important;background:var(--uc);padding:10px;border-radius:8px;text-align:center}
+.r3d-pronto{opacity:.6}.r3d-pronto img{filter:grayscale(1)}
+@media(max-width:1000px){.r3d-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.r3d-grid{grid-template-columns:1fr}}
