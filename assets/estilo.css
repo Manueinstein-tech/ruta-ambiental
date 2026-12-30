@@ -878,3 +878,10 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 @media(max-width:480px){.bruta{grid-template-columns:1fr}}
 
 @media(min-width:1141px) and (max-width:1400px){.menu{gap:2px}.menu a{padding-left:7px;padding-right:7px;font-size:14px}}
+
+.subnav{position:sticky;top:76px;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.subnav a{flex:none;display:flex;gap:8px;align-items:center;padding:10px 16px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;background:#fff}
+.subnav a:hover{border-color:var(--uc)}
+.subnav a[aria-current=page]{background:var(--uc);border-color:var(--uc);color:#fff}
+@media(max-width:1140px){.subnav{top:70px}}

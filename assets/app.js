@@ -879,4 +879,9 @@ if(location.hash==="#aventura")abrirAv();
   bc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
   cards.forEach(c=>c.hidden=!(k==="todas"||c.dataset.et===k));});}}
 
+
+/* ---------- Oportunidades activo en sus subpáginas ---------- */
+{const pg=location.pathname.split("/").pop();if(pg==="becas.html"||pg==="concursos.html"){const a=document.querySelector('.menu a[href="oportunidades.html"]');if(a)a.setAttribute("aria-current","page");}
+ const sn=document.querySelector(".subnav .wrap"),ac=sn&&sn.querySelector("a[aria-current]");if(ac)sn.scrollLeft=ac.offsetLeft-16;}
+
 }
