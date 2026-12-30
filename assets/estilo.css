@@ -914,6 +914,7 @@ a.fcard:hover img,.mini:hover .artbox img{transform:scale(1.05)}
 
 .ops6{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:900px){.ops6{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.ops6{grid-template-columns:1fr}}
 
+.rp4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.rp4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.rp4{grid-template-columns:1fr}}
 .rp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .rp-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
 .rp-tag{align-self:flex-start;background:var(--uc-claro);color:var(--uc);font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:999px}
